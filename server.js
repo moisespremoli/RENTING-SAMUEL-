@@ -182,11 +182,16 @@ async function sendWhats(phone,apikey,text){
   const r=await fetch(`${process.env.CALLMEBOT_URL||'https://api.callmebot.com/whatsapp.php'}?phone=${encodeURIComponent(phone.startsWith('+')?phone:'+'+phone.replace(/\D/g,''))}&text=${encodeURIComponent(text)}&apikey=${encodeURIComponent(apikey)}`);
   return r.ok?null:'whatsapp: '+r.status;
 }
+async function sendTelegram(token,chat,text){
+  const r=await fetch(`${process.env.TELEGRAM_URL||'https://api.telegram.org'}/bot${token}/sendMessage`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:chat,text,disable_web_page_preview:true})});
+  if(r.ok)return null;let d='';try{d=(await r.json()).description||''}catch{}return 'telegram: '+r.status+(d?' ('+d+')':'');
+}
 async function notify(lines,s,force){
   s=s||await settings();const text=lines.join('\n\n'),res={sent:[],errors:[]};
   if(s.chEmail&&s.notifyEmail||force&&s.notifyEmail){const e=await sendEmail(s.notifyEmail,'Aviso de alugueres',text).catch(e=>String(e));e?res.errors.push(e):res.sent.push('email')}
   if(s.chWhats&&s.callmebotPhone&&s.callmebotKey||force&&s.callmebotPhone&&s.callmebotKey){const e=await sendWhats(s.callmebotPhone,s.callmebotKey,text).catch(e=>String(e));e?res.errors.push(e):res.sent.push('whatsapp')}
-  if(!res.sent.length&&!res.errors.length)res.errors.push('Nenhum canal configurado (email ou WhatsApp) nas Definições.');
+  if(s.chTelegram&&s.tgToken&&s.tgChat||force&&s.tgToken&&s.tgChat){const e=await sendTelegram(s.tgToken.trim(),String(s.tgChat).trim(),text).catch(e=>String(e));e?res.errors.push(e):res.sent.push('telegram')}
+  if(!res.sent.length&&!res.errors.length)res.errors.push('Nenhum canal configurado (Telegram, WhatsApp ou email) nas Definições.');
   return res;
 }
 async function firstTime(key){const r=await pool.query('insert into sent(key) values($1) on conflict do nothing',[key]);return r.rowCount===1}

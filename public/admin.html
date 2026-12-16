@@ -721,8 +721,8 @@ function render(){$('#title').textContent=TITLES[view];$$('aside .nav[data-v]').
 $$('aside .nav[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;$('aside').classList.remove('open');window.scrollTo(0,0);render()});
 $('#moreb').onclick=()=>$('aside').classList.toggle('open');
 function collectSettings(){const g=i=>$('#s_'+i),o={};
- ['name','phone','email','nif','address','notifyEmail','callmebotPhone','callmebotKey','clientMsg'].forEach(k=>o[k]=g(k).value.trim());
- ['chEmail','chWhats','d1','d0','late','notifyClient'].forEach(k=>o[k]=g(k).checked);o.hour=Math.min(23,Math.max(0,parseInt(g('hour').value)||9));
+ ['name','phone','email','nif','address','notifyEmail','callmebotPhone','callmebotKey','tgToken','tgChat','clientMsg'].forEach(k=>o[k]=g(k).value.trim());
+ ['chEmail','chWhats','chTelegram','d1','d0','late','notifyClient'].forEach(k=>o[k]=g(k).checked);o.hour=Math.min(23,Math.max(0,parseInt(g('hour').value)||9));
  S.settings=o;save()}
 function saveSettings(e){e.preventDefault();collectSettings();render();alert('Definições guardadas.')}
 async function testNotify(){const b=$('#sres');b.hidden=false;b.textContent='A guardar e a enviar…';
