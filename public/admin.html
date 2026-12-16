@@ -693,7 +693,11 @@ function definicoes(){const s=SET(),v=(k,d='')=>esc(s[k]??d),ck=(k,d=true)=>(s[k
  <div><label for="s_phone">Telefone</label><input id="s_phone" type="tel" value="${v('phone')}"></div><div><label for="s_email">Email de contacto</label><input id="s_email" type="email" value="${v('email')}"></div>
  <div class="full"><label for="s_address">Morada</label><input id="s_address" value="${v('address')}"></div></div>
  <h2 style="margin-top:10px">Avisos automáticos</h2><p class="mut" style="margin-top:0">Enviados pelo servidor, mesmo com o painel fechado. Aviso 1 dia antes do fim de cada aluguer, e também nesse dia.</p>
- <div class="fields"><div class="full"><label class="chk"><input type="checkbox" id="s_chTelegram" ${ck('chTelegram',false)}>Enviar por Telegram (recomendado: grátis e instantâneo)</label></div>
+ <div class="fields"><div class="full"><label class="chk"><input type="checkbox" id="s_chGreen" ${ck('chGreen',false)}>Enviar por WhatsApp (Green API, grátis)</label></div>
+ <div><label for="s_gaId">ID da instância (idInstance)</label><input id="s_gaId" value="${v('gaId')}" autocomplete="off"></div><div><label for="s_gaToken">Token da instância (apiTokenInstance)</label><input id="s_gaToken" value="${v('gaToken')}" autocomplete="off"></div>
+ <div><label for="s_gaPhone">O seu número WhatsApp (ex: 351912345678)</label><input id="s_gaPhone" value="${v('gaPhone')}"></div><div><label for="s_gaUrl">Endereço da API (opcional)</label><input id="s_gaUrl" value="${v('gaUrl')}" placeholder="https://api.green-api.com"></div>
+ <div class="full hint">Como ligar ao WhatsApp (grátis, plano Developer): crie conta em <b>green-api.com</b> e crie uma instância "Developer". Na instância, carregue em <b>Scan QR</b> e leia o código com o WhatsApp do telemóvel (Dispositivos ligados). Copie o <b>idInstance</b>, o <b>apiTokenInstance</b> e o endereço da API (apiUrl) para aqui. O plano gratuito permite 1 instância e conversas com 3 contactos, o que chega para receber os avisos no seu número.</div>
+ <div class="full"><label class="chk"><input type="checkbox" id="s_chTelegram" ${ck('chTelegram',false)}>Enviar por Telegram (recomendado: grátis e instantâneo)</label></div>
  <div><label for="s_tgToken">Token do bot Telegram</label><input id="s_tgToken" value="${v('tgToken')}" autocomplete="off"></div><div><label for="s_tgChat">O seu ID de chat Telegram</label><input id="s_tgChat" value="${v('tgChat')}" autocomplete="off"></div>
  <div class="full hint">Como ligar (2 minutos): no Telegram, procure <b>@BotFather</b>, envie <b>/newbot</b>, escolha um nome e copie o <b>token</b> que ele devolve. Depois abra o seu novo bot e envie-lhe <b>/start</b>. Para saber o seu ID, procure <b>@userinfobot</b> e envie-lhe uma mensagem: ele responde com o seu <b>Id</b>. Cole os dois aqui e carregue em "Enviar aviso de teste".</div>
  <div class="full"><label class="chk"><input type="checkbox" id="s_chEmail" ${ck('chEmail',false)}>Enviar por email</label></div>
@@ -724,8 +728,8 @@ function render(){$('#title').textContent=TITLES[view];$$('aside .nav[data-v]').
 $$('aside .nav[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;$('aside').classList.remove('open');window.scrollTo(0,0);render()});
 $('#moreb').onclick=()=>$('aside').classList.toggle('open');
 function collectSettings(){const g=i=>$('#s_'+i),o={};
- ['name','phone','email','nif','address','notifyEmail','callmebotPhone','callmebotKey','tgToken','tgChat','clientMsg'].forEach(k=>o[k]=g(k).value.trim());
- ['chEmail','chWhats','chTelegram','d1','d0','late','notifyClient'].forEach(k=>o[k]=g(k).checked);o.hour=Math.min(23,Math.max(0,parseInt(g('hour').value)||9));
+ ['name','phone','email','nif','address','notifyEmail','callmebotPhone','callmebotKey','tgToken','tgChat','gaId','gaToken','gaPhone','gaUrl','clientMsg'].forEach(k=>o[k]=g(k).value.trim());
+ ['chEmail','chWhats','chTelegram','chGreen','d1','d0','late','notifyClient'].forEach(k=>o[k]=g(k).checked);o.hour=Math.min(23,Math.max(0,parseInt(g('hour').value)||9));
  S.settings=o;save()}
 function saveSettings(e){e.preventDefault();collectSettings();render();alert('Definições guardadas.')}
 async function testNotify(){const b=$('#sres');b.hidden=false;b.textContent='A guardar e a enviar…';
