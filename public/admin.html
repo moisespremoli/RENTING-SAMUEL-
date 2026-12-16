@@ -161,6 +161,17 @@ dialog.wide{width:min(1080px,96vw)}
 .oc:nth-child(7n){border-right:0}.oc b{font-size:13px}.oc em{font-style:normal;font-size:22px;font-weight:800;text-align:center;align-self:center}.oc span{font-size:11px;font-weight:700;color:var(--mute);text-align:center;min-height:14px}
 .oc.o{opacity:.45}.oc.td b{background:var(--sig);color:#000;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}.oc.sel{outline:2px solid var(--black);outline-offset:-2px}
 @media(max-width:960px){.calh{gap:6px}.calh .b{padding:8px 11px}.calh h2{font-size:13px}.tl-l{width:84px;padding:6px}.tl-l b{font-size:12px;white-space:nowrap}.tl-l small{display:none}.tb{font-size:11px;padding:0 6px;top:8px;height:30px}.tlw{max-height:calc(100vh - 320px)}.oc{min-height:56px;padding:4px}.oc em{font-size:17px}.oc span{font-size:9.5px}.oc b{font-size:12px}}
+
+/* frota agora */
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.fchips button{border:1px solid var(--line);background:#fff;padding:8px 12px;font:inherit;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}.fchips button em{font-style:normal;background:#ececE8;padding:1px 7px;margin-left:4px}.fchips button.on{background:var(--black);color:#fff;border-color:var(--black)}.fchips button.on em{background:var(--sig);color:#000}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.ft{display:flex;flex-direction:column;gap:2px;text-align:left;background:#fff;border:1px solid var(--line);border-left:5px solid var(--black);padding:10px 12px;font:inherit;cursor:pointer;color:var(--text);min-width:0}
+.ft:hover{background:#faf9f3}.ft b{font-size:16px;font-weight:800;letter-spacing:.02em}.ft small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .fs{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.ft .who{font-weight:700;font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ft em{font-style:normal;font-size:12px;color:var(--mute)}
+.ft.livre{border-left-color:var(--ok);background:#f6fbf8}.ft.livre .fs{color:var(--ok)}.ft.livre .who{color:var(--mute);font-weight:600}
+.ft.amanha{border-left-color:#e09a1a;background:#fffaf0}.ft.amanha .fs{color:var(--warn)}
+.ft.hoje,.ft.atrasado{border-left-color:var(--crit);background:#fff5f3}.ft.hoje .fs,.ft.atrasado .fs{color:var(--crit)}
+@media(max-width:960px){.fgrid{grid-template-columns:1fr 1fr}.fchips button{padding:7px 9px;font-size:11px}}
 @media print{aside,.top .b,.noprint,.top>div{display:none!important}.app{display:block}body{background:#fff}.card{border:0}}
 </style></head><body>
 
@@ -506,12 +517,12 @@ function painel(){
  <div class="two"><div class="card"><h2>Valor contratado por mês</h2>${chart()}</div>
  <div class="card"><h2>Carros parados</h2>${free.length?free.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #ececE8"><b>${esc(c.plate)}</b> <span class="mut">${esc(c.model)}</span>${c.note?`<br><small>📝 ${esc(c.note)}</small>`:''}</div>`).join(''):'<div class="empty">Todos os carros estão alugados.</div>'}</div></div>`}
 
-let calM=null,calD=null,calMode='linha',tlS=null,tlQ='';
+let calM=null,calD=null,calMode='agora',tlS=null,tlQ='',nowQ='',nowF='todos';
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],DIAS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 const chipCls=cl=>cl==='d'?'d':cl==='w'?'w':cl==='s'?'r':cl==='x'?'x':'';
 const CCOL=['#1f4e79','#b5472a','#2e7d4f','#7b3f98','#9a6b00','#00796b','#c2185b','#455a64','#5d4037','#3949ab'];
 const clientCol=s=>{let h=0;for(const ch of s||'')h=(h*31+ch.charCodeAt(0))>>>0;return CCOL[h%CCOL.length]};
-const calTabs=()=>`<div class="tabs"><button data-a="calmode" data-id="linha" class="${calMode==='linha'?'on':''}">Por carro</button><button data-a="calmode" data-id="mes" class="${calMode==='mes'?'on':''}">Mês</button></div>`;
+const calTabs=()=>`<div class="tabs"><button data-a="calmode" data-id="agora" class="${calMode==='agora'?'on':''}">Frota agora</button><button data-a="calmode" data-id="linha" class="${calMode==='linha'?'on':''}">Linha do tempo</button><button data-a="calmode" data-id="mes" class="${calMode==='mes'?'on':''}">Mês</button></div>`;
 function timeline(){
  const t=today(),N=innerWidth<700?7:14;if(!tlS)tlS=add(t,-1);
  const en=add(tlS,N-1),days=Array.from({length:N},(_,i)=>add(tlS,i)),ql=tlQ.toLowerCase();
@@ -528,7 +539,24 @@ function timeline(){
  ${S.cars.length>6?`<input id="tlq" class="tlq" placeholder="Filtrar carro (matrícula ou modelo)..." value="${esc(tlQ)}">`:''}
  <div class="tlw" id="tlbody"><div class="tl-h"><div class="tl-l"></div><div class="tl-t" style="--n:${N}">${hdr}</div></div>${rows||'<div class="empty">Nenhum carro.</div>'}</div>
  <div class="leg"><span class="lg"><i class="lx"></i>Terminado</span><span class="lg"><i class="ld"></i>Termina hoje/atrasado</span><span class="lg"><i class="lw"></i>Termina amanhã</span><span>Cada cor = um cliente. Toque numa barra para abrir o aluguer.</span></div></div>`}
+function fleetNow(){
+ const t=today(),ql=nowQ.toLowerCase();
+ const info=S.cars.map(c=>{const open=S.rents.filter(r=>r.car===c.id&&!r.closed).sort((x,z)=>x.start.localeCompare(z.start));
+  const cur=open.find(r=>r.start<=t),nxt=open.find(r=>r.start>t);let st='livre',rank=5;
+  if(cur){const l=diff(t,cur.end);st=l<0?'atrasado':l===0?'hoje':l===1?'amanha':'alugado';rank=l<0?0:l===0?1:l===1?2:3}else if(nxt){st='livre';rank=4}
+  return{c,cur,nxt,st,rank}}).sort((x,z)=>x.rank-z.rank||(x.cur&&z.cur?x.cur.end.localeCompare(z.cur.end):0)||x.c.plate.localeCompare(z.c.plate));
+ const cnt={todos:info.length,alugados:info.filter(i=>i.cur).length,livres:info.filter(i=>!i.cur).length,terminar:info.filter(i=>['hoje','amanha'].includes(i.st)).length,atrasados:info.filter(i=>i.st==='atrasado').length};
+ const ok=i=>(nowF==='todos'||(nowF==='alugados'?i.cur:nowF==='livres'?!i.cur:nowF==='terminar'?['hoje','amanha'].includes(i.st):i.st==='atrasado'))&&(!ql||(i.c.plate+' '+i.c.model+' '+(i.cur?.client||'')).toLowerCase().includes(ql));
+ const lab={atrasado:'Atrasado',hoje:'Entrega hoje',amanha:'Entrega amanhã',alugado:'Alugado',livre:'Livre'};
+ const tiles=info.filter(ok).map(i=>{const r=i.cur;
+  return`<button class="ft ${i.st}" data-a="${r?'detail':'cardetail'}" data-id="${r?r.id:i.c.id}"><span class="fs">${lab[i.st]}</span><b>${esc(i.c.plate)}</b><small>${esc(i.c.model)}</small>${r?`<span class="who">${esc(r.client)}</span><em>até ${fd(r.end).slice(0,5)}</em>`:`<span class="who">${i.nxt?'Reserva a '+fd(i.nxt.start).slice(0,5):'Disponível'}</span>`}</button>`}).join('');
+ const chip=(k,l)=>`<button data-a="nowf" data-id="${k}" class="${nowF===k?'on':''}">${l} <em>${cnt[k]}</em></button>`;
+ return`<div class="card cal"><div class="fchips">${chip('todos','Todos')}${chip('alugados','Alugados')}${chip('livres','Livres')}${chip('terminar','A terminar')}${chip('atrasados','Atrasados')}</div>
+ ${S.cars.length>6?`<input id="nq" class="tlq" placeholder="Procurar carro ou cliente..." value="${esc(nowQ)}">`:''}
+ <div class="fgrid" id="nbody">${tiles||'<div class="empty">Nenhum carro neste filtro.</div>'}</div>
+ <div class="leg"><span>Ordenado por urgência: atrasados, entregas de hoje e de amanhã, depois alugados, depois livres. Toque num carro para abrir.</span></div></div>`}
 function calendario(){
+ if(calMode==='agora')return calTabs()+fleetNow();
  if(calMode==='linha')return calTabs()+timeline();
  const t=today();if(!calM)calM=t.slice(0,7)+'-01';if(!calD)calD=t;
  const y=+calM.slice(0,4),m=+calM.slice(5,7)-1,off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),n=Math.ceil((off+dim)/7)*7,s0=add(calM,-off),tot=S.cars.length||1;
@@ -609,6 +637,7 @@ function render(){$('#title').textContent=TITLES[view];$$('aside .nav[data-v]').
  if(view==='relatorio'){['rc','rf','rt'].forEach(i=>$('#'+i).onchange=mkRel);mkRel()}
  if(view==='alugueres')$('#q').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;const h=VIEWS.alugueres();const d=document.createElement('div');d.innerHTML=h;$('#rl').innerHTML=d.querySelector('#rl').innerHTML}
  if(view==='calendario'&&$('#tlq'))$('#tlq').oninput=e=>{tlQ=e.target.value;const d=document.createElement('div');d.innerHTML=timeline();$('#tlbody').innerHTML=d.querySelector('#tlbody').innerHTML};
+ if(view==='calendario'&&$('#nq'))$('#nq').oninput=e=>{nowQ=e.target.value;const d=document.createElement('div');d.innerHTML=fleetNow();$('#nbody').innerHTML=d.querySelector('#nbody').innerHTML};
  if(view==='despesas')$('#ef').onchange=e=>{ef=e.target.value;render()};
  if(view==='definicoes')$('#sf').onsubmit=saveSettings;
  const im=$('#imp');if(im)im.onchange=()=>im.files[0]?.text().then(t=>{S=JSON.parse(t);norm();save();render()})}
@@ -635,7 +664,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-r
  if(t.dataset.rf){rf=t.dataset.rf;return render()}
  const id=t.dataset.id,a=t.dataset.a,inD2=!!t.closest('#dlg2');
  if(inD2&&!['detail','pdf','cardetail','inspect','clientdet'].includes(a))$('#dlg2').close();
- ({tlprev:()=>{tlS=add(tlS,-7);render()},tlnext:()=>{tlS=add(tlS,7);render()},tltoday:()=>{tlS=add(today(),-1);render()},calday:()=>{calD=id;render()},calprev:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7)-2,1);calM=ymd(d);render()},calnext:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7),1);calM=ymd(d);render()},caltoday:()=>{calM=today().slice(0,7)+'-01';calD=today();render()},calmode:()=>{calMode=id;render()},newrentday:()=>rentForm({start:id,end:add(id,1)}),detail:()=>detail(id),close2:()=>{},ext:()=>extend(id),pay:()=>payForm(id),fin:()=>{if(!rent(id).insp?.in&&confirm('Ainda não há vistoria de entrada. Quer fazê-la agora?'))return inspect(id,'in');finForm(id)},inspect:()=>inspect(id,t.dataset.p),cardetail:()=>carDetail(id),clientdet:()=>clientDetail(id),newrentcar:()=>rentForm({car:id}),pdf:()=>pdf(t.dataset.k,id,t),editrent:()=>rentForm({},id),delrent:()=>delRent(id),
+ ({nowf:()=>{nowF=id;render()},tlprev:()=>{tlS=add(tlS,-7);render()},tlnext:()=>{tlS=add(tlS,7);render()},tltoday:()=>{tlS=add(today(),-1);render()},calday:()=>{calD=id;render()},calprev:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7)-2,1);calM=ymd(d);render()},calnext:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7),1);calM=ymd(d);render()},caltoday:()=>{calM=today().slice(0,7)+'-01';calD=today();render()},calmode:()=>{calMode=id;render()},newrentday:()=>rentForm({start:id,end:add(id,1)}),detail:()=>detail(id),close2:()=>{},ext:()=>extend(id),pay:()=>payForm(id),fin:()=>{if(!rent(id).insp?.in&&confirm('Ainda não há vistoria de entrada. Quer fazê-la agora?'))return inspect(id,'in');finForm(id)},inspect:()=>inspect(id,t.dataset.p),cardetail:()=>carDetail(id),clientdet:()=>clientDetail(id),newrentcar:()=>rentForm({car:id}),pdf:()=>pdf(t.dataset.k,id,t),editrent:()=>rentForm({},id),delrent:()=>delRent(id),
   ics:()=>ics(rent(id)),newcar:()=>carForm(),editcar:()=>carForm(id),delcar:()=>delCar(id),newexp:()=>expForm(id),delexp:()=>{if(confirm('Apagar despesa?')){S.expenses=S.expenses.filter(x=>x.id!==id);save();render()}},
   newfor:()=>{const p=[...S.rents].reverse().find(r=>r.client===id);rentForm({client:id,phone:p?.phone,email:p?.email})},
   export:()=>dl('alugueres-backup.json',JSON.stringify(S),'application/json'),csv,testnotify:testNotify,
