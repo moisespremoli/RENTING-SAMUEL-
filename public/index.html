@@ -1,174 +1,151 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alugueres</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111827">
+<title>Aluguer de automóveis</title>
+<meta name="description" content="Aluguer de automóveis com atendimento direto, preços por dia claros e reserva em minutos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f3f4f6;color:#111827;padding-bottom:70px}
-header{background:#111827;color:#fff;padding:14px 16px;font-weight:700;font-size:18px}
-main{max-width:760px;margin:auto;padding:12px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111827}
-nav button{flex:1;background:none;border:0;color:#9ca3af;padding:14px 4px;font-size:14px}
-nav button.on{color:#38bdf8;font-weight:700}
-.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
-h2{margin:18px 0 6px;font-size:17px}small,.mut{color:#6b7280}
-button.b,a.b{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;text-decoration:none;display:inline-block;cursor:pointer}
-button.g{background:#e5e7eb;color:#111827}button.r{background:#dc2626}
-input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font:inherit;margin:3px 0 10px;background:#fff}
-label{font-size:13px;color:#4b5563}
-.tag{padding:2px 8px;border-radius:99px;font-size:12px;color:#fff;background:#16a34a}
-.tag.w{background:#f59e0b}.tag.d{background:#dc2626}.tag.x{background:#6b7280}
-.alert{background:#fef3c7;border-left:4px solid #f59e0b;padding:10px;border-radius:8px;margin:8px 0}
-.alert.d{background:#fee2e2;border-color:#dc2626}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px;border-bottom:1px solid #e5e7eb;text-align:left}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media print{header,nav,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+/* Layout: página única editorial, tinta escura com dourado velho; grelha de 12 colunas implícita, frota em cartões largos */
+:root{--ink:#0f1013;--ink2:#17181d;--line:#2a2b32;--ivory:#f3ede1;--mute:#a49f93;--gold:#c8a96a;--gold2:#e2cb94;--ok:#7fc79b;--warn:#e0a84f;
+--display:"Cormorant Garamond",Georgia,"Times New Roman",serif;--body:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--ivory);font:400 16px/1.65 var(--body)}
+a{color:inherit}
+.wrap{max-width:1160px;margin:auto;padding:0 24px}
+header{position:sticky;top:0;z-index:10;background:#0f1013ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:68px;gap:16px}
+.logo{font:600 24px var(--display);letter-spacing:.04em;text-decoration:none}
+.logo i{color:var(--gold);font-style:normal}
+nav{display:flex;gap:28px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+nav a{text-decoration:none;color:var(--mute)}nav a:hover,nav a:focus-visible{color:var(--ivory)}
+.btn{display:inline-block;background:var(--gold);color:#17130a;font-weight:700;text-decoration:none;padding:13px 26px;border:0;border-radius:2px;letter-spacing:.06em;text-transform:uppercase;font-size:13px;cursor:pointer;font-family:var(--body)}
+.btn:hover{background:var(--gold2)}.btn.line{background:none;color:var(--ivory);border:1px solid var(--gold)}
+.btn.line:hover{background:#c8a96a22}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.hero{padding:96px 0 72px;border-bottom:1px solid var(--line);background:radial-gradient(900px 400px at 85% 0,#c8a96a1c,transparent 70%)}
+.eyebrow{color:var(--gold);letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:700}
+h1{font:500 clamp(46px,8vw,104px)/.98 var(--display);margin:18px 0 26px;max-width:11ch;text-wrap:balance}
+h1 em{color:var(--gold);font-weight:500}
+.lead{max-width:52ch;color:#cfc9bb;font-size:18px;margin:0 0 36px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:72px;border-top:1px solid var(--line)}
+.facts div{padding:22px 24px 0 0}.facts b{display:block;font:500 40px var(--display);color:var(--gold2)}
+.facts span{color:var(--mute);font-size:14px}
+section{padding:88px 0;border-bottom:1px solid var(--line)}
+h2{font:500 clamp(34px,5vw,56px)/1.05 var(--display);margin:10px 0 40px;text-wrap:balance}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:24px}
+.car{background:var(--ink2);border:1px solid var(--line);display:flex;flex-direction:column}
+.car .pic{aspect-ratio:16/10;background:linear-gradient(135deg,#22232a,#14151a);display:grid;place-items:center;overflow:hidden}
+.car .pic img{width:100%;height:100%;object-fit:cover}
+.car .pic svg{width:62%;opacity:.55}
+.car .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.car small{color:var(--mute);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.car h3{font:600 28px/1.1 var(--display);margin:0}
+.price{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.price b{font:500 34px var(--display);color:var(--gold2)}.price span{color:var(--mute);font-size:13px}
+.pill{font-size:12px;padding:3px 10px;border:1px solid;border-radius:99px;white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:#7fc79b66}.pill.no{color:var(--warn);border-color:#e0a84f66}
+.car .btn{margin-top:14px;text-align:center}
+.empty{color:var(--mute);border:1px dashed var(--line);padding:40px;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.steps div{border-top:1px solid var(--gold);padding-top:18px}
+.steps b{font:500 22px var(--display);color:var(--gold2);display:block;margin-bottom:6px}
+.steps p{margin:0;color:#cfc9bb}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form .full{grid-column:1/-1}
+label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:block}
+input,select,textarea{width:100%;margin-top:6px;background:var(--ink2);color:var(--ivory);border:1px solid var(--line);border-radius:2px;padding:13px 14px;font:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
+.msg{padding:14px 16px;border-left:3px solid var(--gold);background:var(--ink2);margin-top:14px}
+.hp{position:absolute;left:-9999px}
+ul.plain{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+ul.plain li{padding-left:22px;position:relative;color:#cfc9bb}
+ul.plain li::before{content:"";position:absolute;left:0;top:.7em;width:10px;height:1px;background:var(--gold)}
+footer{padding:36px 0;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){nav{display:none}.facts,.steps,.two{grid-template-columns:1fr}.two{gap:40px}form{grid-template-columns:1fr}.hero{padding:56px 0 48px}section{padding:60px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header>🚗 Alugueres</header><main id="m"></main>
-<nav><button data-t="painel">Painel</button><button data-t="frota">Frota</button><button data-t="novo">Novo aluguer</button><button data-t="rel">Relatório</button></nav>
+<header><div class="wrap"><a class="logo" href="#top" id="brand">Rent<i>·</i>a·Car</a>
+<nav aria-label="Principal"><a href="#frota">Frota</a><a href="#como">Como funciona</a><a href="#condicoes">Condições</a><a href="#reservar">Reservar</a></nav>
+<a class="btn" href="#reservar">Reservar</a></div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+<div class="eyebrow" id="city">Aluguer de automóveis</div>
+<h1>Chave na mão, <em>sem complicações.</em></h1>
+<p class="lead">Escolha o carro, diga-nos as datas e tratamos do resto. Preço por dia claro, atendimento direto com quem lhe entrega a chave.</p>
+<div class="cta"><a class="btn" href="#frota">Ver a frota</a><a class="btn line" href="#reservar">Pedir reserva</a><a class="btn line" id="wa" href="#" hidden>WhatsApp</a></div>
+<div class="facts"><div><b>1 dia</b><span>aluguer mínimo</span></div><div><b>Sem surpresas</b><span>valor da diária e caução combinados à partida</span></div><div><b>Prolongue</b><span>a qualquer momento, com um telefonema</span></div></div>
+</div></div>
+
+<section id="frota"><div class="wrap">
+<div class="eyebrow">A nossa frota</div><h2>Disponibilidade em tempo real</h2>
+<div class="grid" id="fleet"><div class="empty">A carregar a frota…</div></div>
+</div></section>
+
+<section id="como"><div class="wrap">
+<div class="eyebrow">Como funciona</div><h2>Três passos</h2>
+<div class="steps">
+<div><b>1. Escolha</b><p>Veja os carros disponíveis e envie as datas pretendidas.</p></div>
+<div><b>2. Confirmamos</b><p>Contactamos por telefone ou WhatsApp para fechar valores, caução e hora de entrega.</p></div>
+<div><b>3. Conduza</b><p>Levanta o carro e, se precisar de mais dias, prolongamos o aluguer sem burocracia.</p></div>
+</div></div></section>
+
+<section id="condicoes"><div class="wrap two">
+<div><div class="eyebrow">Condições</div><h2>Tudo à vista</h2></div>
+<ul class="plain">
+<li>O valor total é o número de dias vezes a diária do carro.</li>
+<li>É pedida uma caução no levantamento, devolvida na entrega do carro nas condições acordadas.</li>
+<li>Pode prolongar o aluguer: avisamos antes do fim para combinar a renovação.</li>
+<li>Os valores e a caução de cada carro são confirmados por nós antes de fechar a reserva.</li>
+</ul></div></section>
+
+<section id="reservar"><div class="wrap two">
+<div><div class="eyebrow">Reservar</div><h2>Peça a sua reserva</h2>
+<p class="lead">Preencha o formulário e respondemos o mais depressa possível. Este pedido não é uma reserva confirmada até falarmos consigo.</p>
+<div id="contact"></div></div>
+<form id="f" novalidate>
+<div class="full"><label for="fn">Nome</label><input id="fn" autocomplete="name" required></div>
+<div class="full"><label for="fp">Telemóvel</label><input id="fp" type="tel" autocomplete="tel" required></div>
+<div class="full"><label for="fc">Carro</label><select id="fc"><option value="">Qualquer / a combinar</option></select></div>
+<div><label for="fs">Levantamento</label><input id="fs" type="date"></div>
+<div><label for="fe">Entrega</label><input id="fe" type="date"></div>
+<div class="full"><label for="fm">Mensagem (opcional)</label><textarea id="fm" rows="3"></textarea></div>
+<input class="hp" id="fw" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="full"><button class="btn" type="submit">Enviar pedido</button><div id="fmsg" class="msg" role="status" hidden></div></div>
+</form>
+</div></section>
+</main>
+<footer><div class="wrap"><span id="foot">© <span id="yr"></span></span><a href="/admin" style="color:var(--mute)">Área reservada</a></div></footer>
+
 <script>
-const K='alugueres_v1';
-let S=JSON.parse(localStorage.getItem(K)||'{"cars":[],"rents":[]}');
-let PW=localStorage.getItem('alug_pw')||'',synced={},online=true;
-const flat=()=>{const m={};S.cars.forEach(c=>m['cars/'+c.id]=JSON.stringify(c));S.rents.forEach(r=>m['rents/'+r.id]=JSON.stringify(r));return m};
-const api=(m,u,b)=>fetch('/api/'+u,{method:m,headers:{'x-pass':PW,'content-type':'application/json'},body:b}).then(r=>{if(r.status===401){askPw();throw 0}if(!r.ok)throw 0;return r.json()});
-function askPw(){const p=prompt('Palavra-passe da app:');if(p){PW=p;localStorage.setItem('alug_pw',p);pull()}}
-let pushing=Promise.resolve();
-function save(){localStorage.setItem(K,JSON.stringify(S));
- pushing=pushing.then(async()=>{const now=flat();try{
-  for(const k in now)if(synced[k]!==now[k])await api('PUT',k,now[k]);
-  for(const k in synced)if(!(k in now))await api('DELETE',k);
-  synced=now;setOnline(true)}catch(e){setOnline(false)}})}
-function setOnline(v){online=v;const h=$('header');if(h)h.dataset.s=v?'':' ⚠ sem ligação (a guardar só neste aparelho)';h.textContent='🚗 Alugueres'+(v?'':h.dataset.s)}
-async function pull(){try{const d=await api('GET','state');
-  if(!d.cars.length&&!d.rents.length&&(S.cars.length||S.rents.length)){synced={};save()} // migra dados locais para o servidor
-  else{S=d;localStorage.setItem(K,JSON.stringify(S));synced=flat()}
-  setOnline(true);if(tab==='painel')draw();notify()}catch(e){if(e!==0)setOnline(false)}}
-const $=s=>document.querySelector(s);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const today=()=>new Date().toISOString().slice(0,10);
-const D=s=>new Date(s+'T00:00:00');
-const diff=(a,b)=>Math.round((D(b)-D(a))/864e5);
-const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=s=>s.split('-').reverse().join('/');
-const eur=n=>(+n||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const car=id=>S.cars.find(c=>c.id===id);
-const days=r=>Math.max(1,diff(r.start,r.end));
-const total=r=>days(r)*r.daily;
-const active=r=>!r.closed;
-const busy=id=>S.rents.some(r=>active(r)&&r.car===id&&r.start<=today());
-let tab='painel';
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
-
-function status(r){const left=diff(today(),r.end);
- if(r.closed)return['Terminado','x'];
- if(r.start>today())return['Reservado','w'];
- if(left<0)return[`Atrasado ${-left}d`,'d'];
- if(left===0)return['Termina hoje','d'];
- if(left===1)return['Termina amanhã','w'];
- return[`${left} dias restantes`,''];}
-
-function alerts(){const out=[];
- S.rents.filter(r=>active(r)&&r.start<=today()).forEach(r=>{const l=diff(today(),r.end),c=car(r.car);
-  const n=c?c.plate:'?';
-  if(l<0)out.push([`⚠ ${n} (${r.client}): aluguer terminou há ${-l} dia(s)`,'d']);
-  else if(l===0)out.push([`⚠ ${n} (${r.client}): aluguer termina HOJE`,'d']);
-  else if(l===1)out.push([`🔔 ${n} (${r.client}): aluguer termina AMANHÃ`,'']);});
- return out;}
-
-async function notify(){
- if(!('Notification'in window)||Notification.permission!=='granted')return;
- const key='notif_'+today(),seen=JSON.parse(localStorage.getItem(key)||'[]');
- const reg=await navigator.serviceWorker?.getRegistration();
- alerts().forEach(([t])=>{if(seen.includes(t))return;seen.push(t);
-  reg?reg.showNotification('Aluguer',{body:t,icon:'icon.svg'}):new Notification('Aluguer',{body:t});});
- localStorage.setItem(key,JSON.stringify(seen));}
-
-function ics(r){const c=car(r.car);const d=s=>s.replace(/-/g,'');
- const ev=(uidx,date,title,min)=>`BEGIN:VEVENT\r\nUID:${uidx}@alug\r\nDTSTAMP:${d(today())}T090000Z\r\nDTSTART;VALUE=DATE:${d(date)}\r\nSUMMARY:${title}\r\nBEGIN:VALARM\r\nTRIGGER:${min}\r\nACTION:DISPLAY\r\nDESCRIPTION:${title}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
- const t=`Fim aluguer ${c?.plate} - ${r.client}`;
- const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alugueres//PT\r\n${ev(r.id+'a',r.end,t+' (AMANHÃ)','-P1DT0H0M0S').replace('SUMMARY:'+t+' (AMANHÃ)','SUMMARY:'+t)}${ev(r.id+'b',r.end,t+' (HOJE)','PT0S')}END:VCALENDAR`;
- dl(`aluguer-${c?.plate}.ics`,txt,'text/calendar');}
-function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
-
-function draw(){
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
- ({painel,frota,novo,rel})[tab]();}
-
-function painel(){
- const al=alerts();
- const act=S.rents.filter(active).sort((a,b)=>a.end.localeCompare(b.end));
- const free=S.cars.filter(c=>!busy(c.id));
- let h='';
- if('Notification'in window&&Notification.permission==='default')h+=`<div class="card noprint"><button class="b" onclick="Notification.requestPermission().then(()=>{notify();draw()})">Ativar notificações</button><br><small>Avisa 1 dia antes e no dia em que o aluguer termina (ao abrir a app). Para avisos com a app fechada use o botão "📅 Lembrete" em cada aluguer.</small></div>`;
- h+=al.map(([t,c])=>`<div class="alert ${c}">${esc(t)}</div>`).join('');
- h+=`<h2>Alugueres ativos (${act.length})</h2>`;
- h+=act.map(r=>{const c=car(r.car),[s,cl]=status(r);const owed=total(r)-r.paid;
-  return`<div class="card"><div class="row"><b>${esc(c?.plate)} · ${esc(c?.model)}</b><span class="tag ${cl}">${s}</span></div>
-  <div>${esc(r.client)} ${r.phone?`· <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}</div>
-  <small>${fd(r.start)} → ${fd(r.end)} · ${days(r)} dias × ${eur(r.daily)} = <b>${eur(total(r))}</b><br>Pago ${eur(r.paid)}${owed>0?` · <b style="color:#dc2626">Falta ${eur(owed)}</b>`:''} · Caução ${eur(r.deposit)}</small>
-  <div class="row noprint" style="margin-top:8px"><button class="b" onclick="ext('${r.id}')">Prolongar</button><button class="b g" onclick="pay('${r.id}')">+ Pagamento</button><button class="b g" onclick="ics(S.rents.find(x=>x.id=='${r.id}'))">📅 Lembrete</button><button class="b g" onclick="fin('${r.id}')">Terminar</button></div></div>`}).join('')||'<p class="mut">Sem alugueres ativos.</p>';
- h+=`<h2>Carros parados (${free.length})</h2>`;
- h+=free.map(c=>`<div class="card"><b>${esc(c.plate)} · ${esc(c.model)}</b>${c.note?`<br><small>📝 ${esc(c.note)}</small>`:''}</div>`).join('')||'<p class="mut">Nenhum.</p>';
- $('#m').innerHTML=h;}
-
-function ext(id){const r=S.rents.find(x=>x.id===id);
- const v=prompt(`Prolongar até que data? (AAAA-MM-DD)\nAtual: ${r.end}`,add(r.end,1));if(!v||!/^\d{4}-\d\d-\d\d$/.test(v))return;
- if(v<=r.end)return alert('A nova data tem de ser depois da atual.');
- const extra=diff(r.end,v)*r.daily;
- r.end=v;save();
- if(confirm(`Prolongado. Valor acrescido: ${eur(extra)}.\nO cliente já pagou este valor?`)){r.paid+=extra;save()}
- draw();}
-function pay(id){const r=S.rents.find(x=>x.id===id);const v=parseFloat((prompt('Valor recebido (€):')||'').replace(',','.'));if(v>0){r.paid+=v;save();draw()}}
-function fin(id){const r=S.rents.find(x=>x.id===id);if(!confirm('Terminar este aluguer?'))return;
- r.closed=true;if(r.end>today())r.end=today();save();draw()}
-
-function frota(){
- $('#m').innerHTML=`<div class="card"><b>Adicionar carro</b><br><label>Matrícula</label><input id="p"><label>Marca / modelo</label><input id="mo"><label>Anotação (ex: jante, revisão…)</label><textarea id="n" rows="2"></textarea><button class="b" onclick="addCar()">Guardar</button></div>`+
- S.cars.map(c=>`<div class="card"><div class="row"><b>${esc(c.plate)} · ${esc(c.model)}</b><span class="tag ${busy(c.id)?'w':''}">${busy(c.id)?'Alugado':'Parado'}</span></div>
- <label>Anotação</label><textarea rows="2" onchange="car('${c.id}').note=this.value;save()">${esc(c.note)}</textarea>
- <button class="b g r" style="color:#fff" onclick="delCar('${c.id}')">Apagar</button></div>`).join('')+
- `<div class="card noprint"><b>Cópia de segurança</b><br><button class="b g" onclick="dl('alugueres-backup.json',JSON.stringify(S),'application/json')">Exportar</button> <input type="file" accept=".json" onchange="imp(this.files[0])"></div>`;}
-function addCar(){const p=$('#p').value.trim().toUpperCase(),m=$('#mo').value.trim();if(!p)return alert('Indique a matrícula');
- S.cars.push({id:uid(),plate:p,model:m,note:$('#n').value});save();frota()}
-function delCar(id){if(S.rents.some(r=>r.car===id))return alert('Este carro tem alugueres registados; não pode ser apagado.');if(confirm('Apagar carro?')){S.cars=S.cars.filter(c=>c.id!==id);save();frota()}}
-function imp(f){if(!f)return;f.text().then(t=>{S=JSON.parse(t);save();draw()})}
-
-function novo(){
- if(!S.cars.length){$('#m').innerHTML='<p>Primeiro adicione carros na Frota.</p>';return}
- $('#m').innerHTML=`<div class="card"><b>Novo aluguer</b><br>
- <label>Carro</label><select id="c">${S.cars.map(c=>`<option value="${c.id}">${esc(c.plate)} · ${esc(c.model)}${busy(c.id)?' (alugado)':''}</option>`).join('')}</select>
- <label>Cliente</label><input id="cl"><label>Telemóvel</label><input id="ph" type="tel">
- <div class="g2"><div><label>Saída</label><input id="s" type="date" value="${today()}"></div><div><label>Entrada</label><input id="e" type="date" value="${add(today(),1)}"></div>
- <div><label>Diária (€)</label><input id="d" type="number" step="0.01"></div><div><label>Caução (€)</label><input id="dp" type="number" step="0.01" value="0"></div></div>
- <label>Já pago (€)</label><input id="pd" type="number" step="0.01" value="0">
- <button class="b" onclick="addRent()">Registar</button></div>`;}
-function addRent(){const r={id:uid(),car:$('#c').value,client:$('#cl').value.trim(),phone:$('#ph').value.trim(),start:$('#s').value,end:$('#e').value,daily:+$('#d').value,deposit:+$('#dp').value,paid:+$('#pd').value};
- if(!r.client||!r.start||!r.end||r.end<=r.start||!r.daily)return alert('Preencha cliente, datas válidas e diária.');
- S.rents.push(r);save();tab='painel';draw();}
-
-function rel(){
- const y=new Date().getFullYear();
- $('#m').innerHTML=`<div class="card noprint"><b>Relatório para parceiros</b><br><label>Carro</label><select id="rc"><option value="">Todos</option>${S.cars.map(c=>`<option value="${c.id}">${esc(c.plate)} · ${esc(c.model)}</option>`).join('')}</select>
- <div class="g2"><div><label>De</label><input id="rf" type="date" value="${y}-01-01"></div><div><label>Até</label><input id="rt" type="date" value="${y}-12-31"></div></div>
- <button class="b" onclick="mkRel()">Gerar</button></div><div id="rr"></div>`;mkRel();}
-let lastRows=[];
-function mkRel(){const c=$('#rc').value,f=$('#rf').value,t=$('#rt').value;
- const rs=S.rents.filter(r=>(!c||r.car===c)&&r.start<=t&&r.end>=f).sort((a,b)=>a.start.localeCompare(b.start));
- lastRows=rs;
- const T=rs.reduce((a,r)=>a+total(r),0),P=rs.reduce((a,r)=>a+r.paid,0),Dp=rs.reduce((a,r)=>a+r.deposit,0);
- $('#rr').innerHTML=`<div class="card"><b>Relatório de alugueres</b> <small>${fd(f)} a ${fd(t)}${c?' · '+esc(car(c).plate):''}</small>
- <div style="overflow:auto"><table><tr><th>Carro</th><th>Cliente</th><th>Saída</th><th>Entrada</th><th>Dias</th><th>Diária</th><th>Total</th><th>Pago</th><th>Caução</th></tr>
- ${rs.map(r=>`<tr><td>${esc(car(r.car)?.plate)}</td><td>${esc(r.client)}</td><td>${fd(r.start)}</td><td>${fd(r.end)}</td><td>${days(r)}</td><td>${eur(r.daily)}</td><td>${eur(total(r))}</td><td>${eur(r.paid)}</td><td>${eur(r.deposit)}</td></tr>`).join('')}
- <tr><th colspan="6">Total (${rs.length} alugueres)</th><th>${eur(T)}</th><th>${eur(P)}</th><th>${eur(Dp)}</th></tr></table></div></div>
- <div class="noprint"><button class="b" onclick="print()">Imprimir / Guardar PDF</button> <button class="b g" onclick="csv()">Exportar Excel (CSV)</button></div>`;}
-function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`;
- const L=[['Carro','Cliente','Saída','Entrada','Dias','Diária','Total','Pago','Caução'].map(q).join(';')];
- lastRows.forEach(r=>L.push([car(r.car)?.plate,r.client,r.start,r.end,days(r),r.daily,total(r),r.paid,r.deposit].map(q).join(';')));
- dl('relatorio-alugueres.csv','﻿'+L.join('\r\n'),'text/csv')}
-
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-draw();pull();setInterval(()=>{if(!document.hidden&&!document.querySelector('input:focus,textarea:focus,select:focus'))pull()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+const eur=n=>(+n).toLocaleString('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+$('#yr').textContent=new Date().getFullYear();
+$('#fs').min=$('#fe').min=new Date().toISOString().slice(0,10);
+const sil='<svg viewBox="0 0 200 80" fill="none" stroke="#c8a96a" stroke-width="2" stroke-linejoin="round"><path d="M10 58l12-24c3-6 8-9 15-9h74c8 0 14 3 19 9l14 14 28 4c4 1 6 4 6 8v6H10z"/><circle cx="52" cy="60" r="11" fill="#0f1013"/><circle cx="148" cy="60" r="11" fill="#0f1013"/></svg>';
+fetch('/api/public/config').then(r=>r.json()).then(c=>{
+ if(c.name){document.title=c.name;$('#brand').textContent=c.name;$('#foot').textContent='© '+new Date().getFullYear()+' '+c.name}
+ if(c.city)$('#city').textContent='Aluguer de automóveis · '+c.city;
+ let h='';if(c.phone)h+=`<p>Telefone: <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></p>`;
+ if(c.whatsapp){$('#wa').href='https://wa.me/'+c.whatsapp;$('#wa').hidden=false;h+=`<p>WhatsApp: <a href="https://wa.me/${c.whatsapp}">abrir conversa</a></p>`}
+ $('#contact').innerHTML=h}).catch(()=>{});
+fetch('/api/public/fleet').then(r=>r.json()).then(({cars})=>{
+ $('#fleet').innerHTML=cars.length?cars.map(c=>`<article class="car"><div class="pic">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.model)}" loading="lazy">`:sil}</div>
+ <div class="body"><small>${esc(c.category||'Automóvel')}</small><h3>${esc(c.model)}</h3>
+ <div class="price"><div>${c.daily?`<b>${eur(c.daily)}</b> <span>/ dia</span>`:'<span>Preço sob consulta</span>'}</div>
+ <span class="pill ${c.available?'ok':'no'}">${c.available?'Disponível':'Livre a '+fd(c.availableFrom)}</span></div>
+ <a class="btn line" href="#reservar" data-car="${esc(c.id)}">Reservar este carro</a></div></article>`).join(''):'<div class="empty">A frota será publicada em breve. Contacte-nos para saber o que temos disponível.</div>';
+ $('#fc').insertAdjacentHTML('beforeend',cars.map(c=>`<option value="${esc(c.id)}">${esc(c.model)}</option>`).join(''));
+ document.querySelectorAll('[data-car]').forEach(a=>a.addEventListener('click',()=>$('#fc').value=a.dataset.car));
+}).catch(()=>{$('#fleet').innerHTML='<div class="empty">Não foi possível carregar a frota. Tente novamente.</div>'});
+$('#f').addEventListener('submit',async e=>{e.preventDefault();const m=$('#fmsg');m.hidden=false;m.textContent='A enviar…';
+ try{const r=await fetch('/api/public/inquiry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('#fn').value,phone:$('#fp').value,car:$('#fc').value,start:$('#fs').value,end:$('#fe').value,message:$('#fm').value,website:$('#fw').value})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'Erro');
+  m.textContent='Pedido enviado. Entraremos em contacto consigo em breve.';$('#f').reset()}
+ catch(err){m.textContent=err.message||'Não foi possível enviar. Tente novamente ou ligue-nos.'}});
 </script></body></html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gestão de alugueres</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: barra lateral escura + área de trabalho em papel; resumo em cima, detalhe em baixo */
+:root{--ink:#14151a;--ink2:#1d1e25;--paper:#f6f2ea;--card:#fff;--line:#e4ddd0;--text:#1b1c20;--mute:#6d6a62;--gold:#9a6b12;--goldbg:#f3e8cf;
+--ok:#1f7a4d;--okbg:#e2f2e9;--warn:#9a5b00;--warnbg:#fdf0d5;--crit:#b3261e;--critbg:#fbe4e1;
+--display:"Cormorant Garamond",Georgia,serif;--body:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:400 15px/1.5 var(--body)}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--ink);color:#e9e4d8;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{font:600 24px var(--display);padding:0 10px 18px;letter-spacing:.03em}.brand i{color:#c8a96a;font-style:normal}
+aside button.nav{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:#b9b3a4;text-align:left;padding:11px 12px;border-radius:6px;font:inherit;cursor:pointer}
+aside button.nav:hover{background:var(--ink2);color:#fff}
+aside button.nav.on{background:var(--ink2);color:#fff;box-shadow:inset 3px 0 #c8a96a}
+.badge{background:#c8a96a;color:#17130a;border-radius:99px;font-size:12px;font-weight:700;padding:0 8px}
+aside .foot{margin-top:auto;font-size:13px;color:#8d8878;padding:0 10px}aside .foot a{color:#c8a96a}
+main{padding:28px 32px 60px;max-width:1180px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font:600 36px var(--display);margin:0}h2{font:600 22px var(--display);margin:0 0 12px}
+.sync{font-size:13px;color:var(--mute)}.sync.bad{color:var(--crit);font-weight:700}
+button,.b{font:inherit;cursor:pointer}
+.b{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:6px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;display:inline-block}
+.b:hover{background:#2b2d36}.b.sec{background:#fff;color:var(--text);border-color:#cfc7b6}.b.sec:hover{background:#f3eee3}
+.b.gold{background:var(--gold);border-color:var(--gold)}.b.sm{padding:5px 11px;font-size:13px}.b.red{background:#fff;color:var(--crit);border-color:#e3b9b5}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kpi span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.kpi b{display:block;font:600 34px/1.2 var(--display);font-variant-numeric:tabular-nums}.kpi.crit b{color:var(--crit)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.alerts{display:grid;gap:8px;margin-bottom:18px}
+.al{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:8px;border-left:4px solid;font-weight:500}
+.al.w{background:var(--warnbg);border-color:#e0a84f;color:var(--warn)}.al.d{background:var(--critbg);border-color:var(--crit);color:var(--crit)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid #eee8db;vertical-align:middle}
+tr:last-child td{border-bottom:0}td.n,th.n{text-align:right}
+.scroll{overflow-x:auto}
+.pill{display:inline-flex;gap:5px;align-items:center;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.d{background:var(--critbg);color:var(--crit)}.pill.x{background:#eceae4;color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.mut{color:var(--mute)}small{color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 14px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+dialog{border:0;border-radius:12px;padding:0;width:min(520px,94vw);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#14151a99}
+dialog form{padding:22px}dialog h2{margin-bottom:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.fields .full{grid-column:1/-1}
+label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;display:block}
+input,select,textarea{width:100%;margin:5px 0 12px;padding:10px 11px;border:1px solid #cfc7b6;border-radius:6px;font:inherit;background:#fff;color:var(--text)}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}.chk{display:flex;align-items:center;margin:6px 0 12px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);font-weight:500}
+.dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+#login{min-height:100vh;display:grid;place-items:center;background:var(--ink);padding:20px}
+#login form{background:#fff;border-radius:12px;padding:30px;width:min(380px,100%)}
+#login h1{margin-bottom:6px}
+.chart{position:relative}.chart svg{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;transform:translate(-50%,-110%);white-space:nowrap}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:8px}
+.empty{color:var(--mute);padding:18px 4px}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}.brand,aside .foot{display:none}aside button.nav{white-space:nowrap}main{padding:18px 14px 50px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
+@media print{aside,.top .b,.noprint{display:none!important}.app{display:block}body{background:#fff}.card{border:0}}
+</style></head><body>
+
+<div id="login" hidden><form id="lf"><h1>Gestão de alugueres</h1><p class="mut">Área reservada. Introduza a palavra-passe.</p>
+<label for="pw">Palavra-passe</label><input id="pw" type="password" autocomplete="current-password" autofocus>
+<div id="lerr" style="color:var(--crit);min-height:20px"></div><button class="b" style="width:100%">Entrar</button></form></div>
+
+<div class="app" id="app" hidden>
+<aside><div class="brand">Rent<i>·</i>a·Car</div>
+<button class="nav" data-v="painel">Painel</button><button class="nav" data-v="alugueres">Alugueres</button>
+<button class="nav" data-v="frota">Frota</button><button class="nav" data-v="pedidos">Pedidos <span class="badge" id="nl" hidden>0</span></button>
+<button class="nav" data-v="relatorio">Relatórios</button>
+<div class="foot"><a href="/" target="_blank">Ver site público</a><br><a href="#" id="out">Sair</a></div></aside>
+<main><div class="top"><h1 id="title"></h1><div style="display:flex;gap:10px;align-items:center"><span class="sync" id="sync"></span><button class="b sec" id="notifbtn" hidden>Ativar avisos</button><button class="b gold" id="newrent">+ Novo aluguer</button></div></div><div id="view"></div></main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="df"><h2 id="dt"></h2><div class="fields" id="dfields"></div><div class="dfoot"><button type="button" class="b sec" id="dcancel">Cancelar</button><button class="b" id="dok">Guardar</button></div></form></dialog>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const K='alugueres_v2';
+let S=JSON.parse(localStorage.getItem(K)||'{"cars":[],"rents":[],"leads":[]}');S.leads=S.leads||[];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const D=s=>new Date(s+'T00:00:00'),diff=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const fd=s=>s?s.split('-').reverse().join('/'):'';
+const eur=n=>(+n||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const car=id=>S.cars.find(c=>c.id===id),rent=id=>S.rents.find(r=>r.id===id);
+const days=r=>Math.max(1,diff(r.start,r.end)),total=r=>days(r)*r.daily,activeR=r=>!r.closed;
+const busy=id=>S.rents.some(r=>activeR(r)&&r.car===id&&r.start<=today());
+const label=c=>c?`${c.plate} · ${c.model||''}`:'?';
+
+/* ---------- sincronização com o servidor ---------- */
+let PW=localStorage.getItem('alug_pw')||'',synced={},pushing=Promise.resolve();
+const flat=()=>{const m={};['cars','rents','leads'].forEach(k=>S[k].forEach(x=>m[k+'/'+x.id]=JSON.stringify(x)));return m};
+async function api(m,u,b){const r=await fetch('/api/'+u,{method:m,headers:{'x-pass':PW,'content-type':'application/json'},body:b});
+ if(r.status===401){const e=new Error('401');e.auth=1;throw e}if(!r.ok)throw new Error(r.status);return r.json()}
+function setSync(ok){const s=$('#sync');s.className='sync'+(ok?'':' bad');s.textContent=ok?'Guardado':'Sem ligação: alterações só neste aparelho'}
+function save(){localStorage.setItem(K,JSON.stringify(S));
+ pushing=pushing.then(async()=>{const now=flat();try{
+  for(const k in now)if(synced[k]!==now[k])await api('PUT',k,now[k]);
+  for(const k in synced)if(!(k in now))await api('DELETE',k);
+  synced=now;setSync(true)}catch(e){if(e.auth)return logout();setSync(false)}})}
+async function pull(first){try{const d=await api('GET','state');d.leads=d.leads||[];
+  if(!d.cars.length&&!d.rents.length&&(S.cars.length||S.rents.length)){synced={};save()}
+  else{S=d;localStorage.setItem(K,JSON.stringify(S));synced=flat()}
+  setSync(true);if(first||!$('#dlg').open)render();alertsNotify()}
+ catch(e){if(e.auth)return first?showLogin('Palavra-passe incorreta.'):logout();setSync(false);if(first)render()}}
+function showLogin(err){$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=err||''}
+function logout(){localStorage.removeItem('alug_pw');PW='';showLogin()}
+$('#out').onclick=e=>{e.preventDefault();logout()};
+$('#lf').onsubmit=async e=>{e.preventDefault();PW=$('#pw').value;
+ try{await api('GET','state');localStorage.setItem('alug_pw',PW);$('#login').hidden=true;$('#app').hidden=false;pull(true)}
+ catch(err){$('#lerr').textContent=err.auth?'Palavra-passe incorreta.':'Sem ligação ao servidor.'}};
+
+/* ---------- avisos ---------- */
+function alerts(){const out=[];
+ S.rents.filter(r=>activeR(r)&&r.start<=today()).forEach(r=>{const l=diff(today(),r.end),n=car(r.car)?.plate||'?';
+  if(l<0)out.push({c:'d',t:`${n} (${r.client}): devia ter sido entregue há ${-l} dia(s)`});
+  else if(l===0)out.push({c:'d',t:`${n} (${r.client}): o aluguer termina hoje`});
+  else if(l===1)out.push({c:'w',t:`${n} (${r.client}): o aluguer termina amanhã`})});
+ return out}
+function alertsNotify(){if(!('Notification'in window)||Notification.permission!=='granted')return;
+ const k='n_'+today(),seen=JSON.parse(localStorage.getItem(k)||'[]');
+ alerts().forEach(a=>{if(!seen.includes(a.t)){seen.push(a.t);new Notification('Aluguer',{body:a.t})}});localStorage.setItem(k,JSON.stringify(seen))}
+if('Notification'in window&&Notification.permission==='default'){$('#notifbtn').hidden=false;$('#notifbtn').onclick=()=>Notification.requestPermission().then(()=>{$('#notifbtn').hidden=true;alertsNotify()})}
+
+/* ---------- janelas de formulário ---------- */
+function form(title,fields,ok,okLabel){
+ $('#dt').textContent=title;$('#dok').textContent=okLabel||'Guardar';
+ $('#dfields').innerHTML=fields.map(f=>{const id='f_'+f.id,v=f.value??'';
+  const w=f.full===false?'':' full';
+  if(f.type==='checkbox')return`<div class="${w.trim()||'full'}"><label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}>${f.label}</label></div>`;
+  if(f.type==='select')return`<div class="${w.trim()}"><label for="${id}">${f.label}</label><select id="${id}">${f.options.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+  if(f.type==='textarea')return`<div class="full"><label for="${id}">${f.label}</label><textarea id="${id}" rows="2">${esc(v)}</textarea></div>`;
+  return`<div class="${w.trim()}"><label for="${id}">${f.label}</label><input id="${id}" type="${f.type||'text'}" ${f.step?`step="${f.step}"`:''} value="${esc(v)}"></div>`}).join('');
+ const dlg=$('#dlg');dlg.showModal();
+ $('#dcancel').onclick=()=>dlg.close();
+ $('#df').onsubmit=e=>{e.preventDefault();const o={};fields.forEach(f=>{const el=$('#f_'+f.id);o[f.id]=f.type==='checkbox'?el.checked:f.type==='number'?parseFloat(el.value.replace(',','.'))||0:el.value.trim()});
+  const err=ok(o);if(err)return alert(err);dlg.close();save();render()}}
+
+function rentForm(pre={}){
+ if(!S.cars.length)return alert('Primeiro adicione carros na Frota.');
+ form('Novo aluguer',[
+  {id:'car',label:'Carro',type:'select',value:pre.car||S.cars[0].id,options:S.cars.map(c=>[c.id,label(c)+(busy(c.id)?' (alugado)':'')])},
+  {id:'client',label:'Cliente',value:pre.client||'',full:false},{id:'phone',label:'Telemóvel',type:'tel',value:pre.phone||'',full:false},
+  {id:'start',label:'Saída',type:'date',value:pre.start||today(),full:false},{id:'end',label:'Entrada',type:'date',value:pre.end||add(today(),1),full:false},
+  {id:'daily',label:'Diária (€)',type:'number',step:'0.01',value:car(pre.car||S.cars[0].id)?.daily||'',full:false},{id:'deposit',label:'Caução (€)',type:'number',step:'0.01',value:0,full:false},
+  {id:'paid',label:'Já pago (€)',type:'number',step:'0.01',value:0}
+ ],o=>{if(!o.client||!o.start||!o.end||o.end<=o.start||!o.daily)return'Preencha cliente, datas válidas (entrada depois da saída) e diária.';
+  S.rents.push({id:uid(),car:o.car,client:o.client,phone:o.phone,start:o.start,end:o.end,daily:o.daily,deposit:o.deposit,paid:o.paid});
+  if(pre.leadId)S.leads=S.leads.filter(l=>l.id!==pre.leadId);view='alugueres'},'Registar aluguer')}
+$('#newrent').onclick=()=>rentForm();
+
+function extend(id){const r=rent(id);
+ form('Prolongar aluguer',[{id:'end',label:'Nova data de entrada (atual: '+fd(r.end)+')',type:'date',value:add(r.end,1)},{id:'paid',label:'Valor extra já pago agora (€)',type:'number',step:'0.01',value:0}],
+ o=>{if(o.end<=r.end)return'A nova data tem de ser depois da atual.';const extra=diff(r.end,o.end)*r.daily;r.end=o.end;r.paid+=o.paid;alert('Prolongado. Valor acrescentado: '+eur(extra))},'Prolongar')}
+function pay(id){const r=rent(id);form('Registar pagamento',[{id:'v',label:'Valor recebido (€) · em falta: '+eur(total(r)-r.paid),type:'number',step:'0.01',value:Math.max(0,total(r)-r.paid)}],o=>{if(o.v<=0)return'Indique um valor.';r.paid+=o.v})}
+function fin(id){if(!confirm('Terminar este aluguer? O carro fica livre.'))return;const r=rent(id);r.closed=true;if(r.end>today())r.end=today();save();render()}
+function carForm(id){const c=id?car(id):{};
+ form(id?'Editar carro':'Novo carro',[{id:'plate',label:'Matrícula',value:c.plate||'',full:false},{id:'model',label:'Marca / modelo',value:c.model||'',full:false},
+  {id:'category',label:'Categoria (ex: Citadino)',value:c.category||'',full:false},{id:'daily',label:'Diária pública (€)',type:'number',step:'0.01',value:c.daily||'',full:false},
+  {id:'img',label:'Link da fotografia (opcional)',value:c.img||''},{id:'publish',label:'Mostrar no site público',type:'checkbox',value:c.publish!==false&&(c.publish||!id)},
+  {id:'note',label:'Anotação interna (jante, revisão…)',type:'textarea',value:c.note||''}],
+ o=>{if(!o.plate)return'Indique a matrícula.';o.plate=o.plate.toUpperCase();if(id)Object.assign(c,o);else S.cars.push({id:uid(),...o})},'Guardar')}
+function delCar(id){if(S.rents.some(r=>r.car===id))return alert('Este carro tem alugueres registados e não pode ser apagado. Pode escondê-lo do site público ao editar.');if(confirm('Apagar este carro?')){S.cars=S.cars.filter(c=>c.id!==id);save();render()}}
+
+/* ---------- vistas ---------- */
+let view='painel',rf='ativos';
+const TITLES={painel:'Painel',alugueres:'Alugueres',frota:'Frota',pedidos:'Pedidos de reserva',relatorio:'Relatórios'};
+function status(r){const l=diff(today(),r.end);
+ if(r.closed)return['Terminado','x'];if(r.start>today())return['Reservado','w'];
+ if(l<0)return[`Atrasado ${-l}d`,'d'];if(l===0)return['Termina hoje','d'];if(l===1)return['Termina amanhã','w'];return[`${l} dias`,'ok']}
+function rentRows(list,acts=true){
+ if(!list.length)return'<div class="empty">Sem alugueres.</div>';
+ return`<div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Período</th><th>Estado</th><th class="n">Total</th><th class="n">Em falta</th>${acts?'<th></th>':''}</tr>`+
+ list.map(r=>{const [s,c]=status(r),f=total(r)-r.paid;return`<tr><td><b>${esc(car(r.car)?.plate)}</b><br><small>${esc(car(r.car)?.model)}</small></td>
+ <td>${esc(r.client)}${r.phone?`<br><small><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></small>`:''}</td><td>${fd(r.start)} → ${fd(r.end)}<br><small>${days(r)} dias × ${eur(r.daily)}</small></td>
+ <td><span class="pill ${c}">${s}</span></td><td class="n">${eur(total(r))}</td><td class="n" style="${f>0?'color:var(--crit);font-weight:700':''}">${f>0?eur(f):'Pago'}</td>
+ ${acts&&!r.closed?`<td><div class="acts"><button class="b sm" data-a="ext" data-id="${r.id}">Prolongar</button><button class="b sm sec" data-a="pay" data-id="${r.id}">Pagamento</button><button class="b sm sec" data-a="ics" data-id="${r.id}">Lembrete</button><button class="b sm sec" data-a="fin" data-id="${r.id}">Terminar</button></div></td>`:acts?'<td></td>':''}</tr>`}).join('')+'</table></div>'}
+
+function monthly(){ // valor contratado por mês, repartido por dia
+ const m={};S.rents.forEach(r=>{for(let d=r.start;d<r.end;d=add(d,1)){const k=d.slice(0,7);m[k]=(m[k]||0)+r.daily}});
+ const out=[],t=new Date();for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1),k=d.toISOString().slice(0,7);out.push({k,label:d.toLocaleDateString('pt-PT',{month:'short'}).replace('.',''),v:m[k]||0,full:d.toLocaleDateString('pt-PT',{month:'long',year:'numeric'})})}
+ return out}
+function chart(){const data=monthly(),W=620,H=230,L=52,B=28,T=14,max=Math.max(1,...data.map(d=>d.v));
+ const nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(max))),f=max/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p})();
+ const bw=(W-L-10)/data.length,y=v=>T+(H-T-B)*(1-v/nice);
+ let g='';for(let i=0;i<=2;i++){const v=nice*i/2;g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e4ddd0" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6d6a62">${v.toLocaleString('pt-PT')} €</text>`}
+ const bars=data.map((d,i)=>{const x=L+i*bw+bw*.2,w=bw*.6,h=Math.max(0,y(0)-y(d.v));
+  return`<g class="bar" data-tip="${esc(d.full)}: ${eur(d.v)}"><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/><path d="M${x} ${y(0)}V${y(d.v)+4}a4 4 0 0 1 4-4h${w-8}a4 4 0 0 1 4 4V${y(0)}z" fill="#9a6b12" ${d.v?'':'opacity="0"'}/><text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#6d6a62">${d.label}</text>${i===data.length-1&&d.v?`<text x="${x+w/2}" y="${y(d.v)-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1b1c20">${eur(d.v)}</text>`:''}</g>`}).join('');
+ return`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valor contratado por mês nos últimos 6 meses">${g}${bars}</svg></div>
+ <details><summary>Ver tabela</summary><table>${data.map(d=>`<tr><td>${esc(d.full)}</td><td class="n">${eur(d.v)}</td></tr>`).join('')}</table></details>`}
+
+function painel(){
+ const act=S.rents.filter(activeR).sort((a,b)=>a.end.localeCompare(b.end)),inUse=act.filter(r=>r.start<=today());
+ const free=S.cars.filter(c=>!busy(c.id)),owed=S.rents.reduce((a,r)=>a+Math.max(0,total(r)-r.paid),0);
+ const al=alerts(),mk=today().slice(0,7),mv=(monthly().find(x=>x.k===mk)||{}).v||0;
+ return`<div class="kpis"><div class="kpi"><span>Alugueres ativos</span><b>${inUse.length}</b></div><div class="kpi"><span>Carros livres</span><b>${free.length}</b></div>
+ <div class="kpi ${owed>0?'crit':''}"><span>Por receber</span><b>${eur(owed)}</b></div><div class="kpi"><span>Contratado este mês</span><b>${eur(mv)}</b></div></div>
+ ${al.length?`<div class="alerts">${al.map(a=>`<div class="al ${a.c}">${a.c==='d'?'⚠':'🔔'} ${esc(a.t)}</div>`).join('')}</div>`:''}
+ <div class="card"><h2>Alugueres ativos</h2>${rentRows(act)}</div>
+ <div class="two"><div class="card"><h2>Valor contratado por mês</h2>${chart()}</div>
+ <div class="card"><h2>Carros parados</h2>${free.length?free.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #eee8db"><b>${esc(c.plate)}</b> <span class="mut">${esc(c.model)}</span>${c.note?`<br><small>📝 ${esc(c.note)}</small>`:''}</div>`).join(''):'<div class="empty">Todos os carros estão alugados.</div>'}</div></div>`}
+
+function alugueres(){const list=S.rents.filter(r=>rf==='ativos'?activeR(r):rf==='terminados'?r.closed:true).sort((a,b)=>b.start.localeCompare(a.start));
+ return`<div class="tabs">${['ativos','terminados','todos'].map(t=>`<button data-rf="${t}" class="${rf===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div><div class="card">${rentRows(list)}</div>`}
+
+function frota(){return`<div class="top" style="margin:0 0 12px"><span class="mut">${S.cars.length} carro(s)</span><button class="b" data-a="newcar">+ Novo carro</button></div>
+ <div class="card">${S.cars.length?`<div class="scroll"><table><tr><th>Carro</th><th>Estado</th><th class="n">Diária pública</th><th>No site</th><th>Anotação</th><th></th></tr>${S.cars.map(c=>`<tr><td><b>${esc(c.plate)}</b><br><small>${esc(c.model)}${c.category?' · '+esc(c.category):''}</small></td>
+ <td><span class="pill ${busy(c.id)?'w':'ok'}">${busy(c.id)?'Alugado':'Parado'}</span></td><td class="n">${c.daily?eur(c.daily):'—'}</td><td>${c.publish?'Sim':'Não'}</td><td>${esc(c.note)}</td>
+ <td><div class="acts"><button class="b sm sec" data-a="editcar" data-id="${c.id}">Editar</button><button class="b sm red" data-a="delcar" data-id="${c.id}">Apagar</button></div></td></tr>`).join('')}</table></div>`:'<div class="empty">Ainda sem carros. Adicione o primeiro.</div>'}</div>
+ <div class="card noprint"><h2>Cópia de segurança</h2><button class="b sec" data-a="export">Exportar dados</button> <label style="display:inline-block;margin-left:12px">Importar <input type="file" accept=".json" id="imp" style="width:auto"></label></div>`}
+
+function pedidos(){const L=[...S.leads].sort((a,b)=>b.created.localeCompare(a.created));
+ return`<div class="card">${L.length?L.map(l=>`<div style="padding:14px 0;border-bottom:1px solid #eee8db;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+ <div><b>${esc(l.name)}</b> · <a href="tel:${esc(l.phone)}">${esc(l.phone)}</a><br><small>${esc(car(l.car)?.model||'Carro a combinar')} · ${l.start?fd(l.start)+' → '+fd(l.end):'datas por definir'} · pedido a ${new Date(l.created).toLocaleDateString('pt-PT')}</small>${l.message?`<br>${esc(l.message)}`:''}</div>
+ <div class="acts"><button class="b sm" data-a="lead" data-id="${l.id}">Criar aluguer</button><button class="b sm sec" data-a="dellead" data-id="${l.id}">Arquivar</button></div></div>`).join(''):'<div class="empty">Sem pedidos novos. Os pedidos feitos no site aparecem aqui.</div>'}</div>`}
+
+let lastRows=[];
+function relatorio(){const y=new Date().getFullYear();
+ return`<div class="card noprint"><div class="fields"><div class="full"><label for="rc">Carro (parceiro)</label><select id="rc"><option value="">Todos</option>${S.cars.map(c=>`<option value="${c.id}">${esc(label(c))}</option>`).join('')}</select></div>
+ <div><label for="rf">De</label><input id="rf" type="date" value="${y}-01-01"></div><div><label for="rt">Até</label><input id="rt" type="date" value="${y}-12-31"></div></div></div><div id="rr"></div>`}
+function mkRel(){const c=$('#rc').value,f=$('#rf').value,t=$('#rt').value;
+ const rs=S.rents.filter(r=>(!c||r.car===c)&&r.start<=t&&r.end>=f).sort((a,b)=>a.start.localeCompare(b.start));lastRows=rs;
+ const T=rs.reduce((a,r)=>a+total(r),0),P=rs.reduce((a,r)=>a+r.paid,0),Dp=rs.reduce((a,r)=>a+r.deposit,0);
+ $('#rr').innerHTML=`<div class="card"><h2>Relatório de alugueres</h2><p class="mut">${fd(f)} a ${fd(t)}${c?' · '+esc(label(car(c))):' · todos os carros'}</p><div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Saída</th><th>Entrada</th><th class="n">Dias</th><th class="n">Diária</th><th class="n">Total</th><th class="n">Pago</th><th class="n">Caução</th></tr>
+ ${rs.map(r=>`<tr><td>${esc(car(r.car)?.plate)}</td><td>${esc(r.client)}</td><td>${fd(r.start)}</td><td>${fd(r.end)}</td><td class="n">${days(r)}</td><td class="n">${eur(r.daily)}</td><td class="n">${eur(total(r))}</td><td class="n">${eur(r.paid)}</td><td class="n">${eur(r.deposit)}</td></tr>`).join('')}
+ <tr><th colspan="6">Total · ${rs.length} alugueres</th><th class="n">${eur(T)}</th><th class="n">${eur(P)}</th><th class="n">${eur(Dp)}</th></tr></table></div></div>
+ <div class="noprint" style="display:flex;gap:8px"><button class="b" onclick="print()">Imprimir / guardar PDF</button><button class="b sec" data-a="csv">Exportar Excel (CSV)</button></div>`}
+
+const VIEWS={painel,alugueres,frota,pedidos,relatorio};
+function render(){$('#title').textContent=TITLES[view];$$('aside .nav').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ const n=S.leads.length;$('#nl').hidden=!n;$('#nl').textContent=n;$('#newrent').hidden=view==='relatorio';
+ $('#view').innerHTML=VIEWS[view]();if(view==='relatorio'){['rc','rf','rt'].forEach(i=>$('#'+i).onchange=mkRel);mkRel()}
+ const im=$('#imp');if(im)im.onchange=()=>im.files[0]?.text().then(t=>{S=JSON.parse(t);S.leads=S.leads||[];save();render()})}
+$$('aside .nav').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+function ics(r){const c=car(r.car),d=s=>s.replace(/-/g,''),t=`Fim aluguer ${c?.plate} - ${r.client}`;
+ const ev=(n,trig,sum)=>`BEGIN:VEVENT\r\nUID:${r.id}${n}@alug\r\nDTSTAMP:${d(today())}T090000Z\r\nDTSTART;VALUE=DATE:${d(r.end)}\r\nSUMMARY:${sum}\r\nBEGIN:VALARM\r\nTRIGGER:${trig}\r\nACTION:DISPLAY\r\nDESCRIPTION:${sum}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+ dl(`aluguer-${c?.plate}.ics`,`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alugueres//PT\r\n${ev('a','-P1DT0H0M0S',t)}${ev('b','PT0S',t+' (hoje)')}END:VCALENDAR`,'text/calendar')}
+function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[['Carro','Cliente','Saída','Entrada','Dias','Diária','Total','Pago','Caução'].map(q).join(';')];
+ lastRows.forEach(r=>L.push([car(r.car)?.plate,r.client,r.start,r.end,days(r),r.daily,total(r),r.paid,r.deposit].map(q).join(';')));dl('relatorio-alugueres.csv','﻿'+L.join('\r\n'),'text/csv')}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-rf]');if(!t)return;
+ if(t.dataset.rf){rf=t.dataset.rf;return render()}
+ const id=t.dataset.id;({ext:()=>extend(id),pay:()=>pay(id),fin:()=>fin(id),ics:()=>ics(rent(id)),newcar:()=>carForm(),editcar:()=>carForm(id),delcar:()=>delCar(id),
+  export:()=>dl('alugueres-backup.json',JSON.stringify(S),'application/json'),csv,
+  lead:()=>{const l=S.leads.find(x=>x.id===id);rentForm({car:l.car&&car(l.car)?l.car:undefined,client:l.name,phone:l.phone,start:l.start||undefined,end:l.end||undefined,leadId:l.id})},
+  dellead:()=>{if(confirm('Arquivar este pedido?')){S.leads=S.leads.filter(x=>x.id!==id);save();render()}}})[t.dataset.a]?.()});
+
+/* arranque */
+(async()=>{try{await api('GET','ping');}catch(e){if(e.auth){return showLogin()}}
+ if(!PW)return showLogin();$('#app').hidden=false;render();pull(true);
+ setInterval(()=>{if(!document.hidden&&!$('#dlg').open)pull()},30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#dlg').open)pull()})})();
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const g=e.target.closest('.bar');if(!g){tip.hidden=true;return}
+ const r=g.closest('.chart').getBoundingClientRect();tip.textContent=g.dataset.tip;tip.hidden=false;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';if(tip.parentNode!==g.closest('.chart'))g.closest('.chart').appendChild(tip)});
+</script></body></html>
