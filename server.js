@@ -65,6 +65,7 @@ async function api(req,res,u){
   if(req.method==='PUT'){
     const data=await body(req);data.id=id;
     await pool.query('insert into items(kind,id,data,updated_at) values($1,$2,$3,now()) on conflict(kind,id) do update set data=$3,updated_at=now()',[kind,id,data]);
+    if(kind==='rents'&&data.insp&&data.insp.out)setTimeout(()=>check().catch(()=>{}),1500);
     return send(res,200,{ok:true});
   }
   if(req.method==='DELETE'){await pool.query('delete from items where kind=$1 and id=$2',[kind,id]);return send(res,200,{ok:true})}
@@ -206,9 +207,21 @@ async function check(){
   if(busyCheck)return;busyCheck=true;
   try{
     const s=await settings(),L=lisbon();
-    if(L.hour<(s.hour??9))return;
     const {rows}=await pool.query("select kind,data from items where kind in ('cars','rents')");
     const cars=Object.fromEntries(rows.filter(r=>r.kind==='cars').map(r=>[r.data.id,r.data]));
+    /* aviso imediato: o carro saiu (vistoria de saída guardada) */
+    if(s.notifyOut!==false){
+      const outL=[],outU=[];
+      for(const {kind,data:r} of rows){
+        const I=r.insp&&r.insp.out;if(kind!=='rents'||!I||r.closed)continue;
+        if(dayDiff(I.date||r.start,L.date)>1)continue;
+        const key=`out:${r.id}`;if(!await firstTime(key))continue;outU.push(key);
+        const c=cars[r.car]||{},n=((I.pins||[]).length+(I.strokes||[]).length);
+        outL.push(`🚗 O carro saiu: ${c.plate||''} ${c.model||''}\nCliente: ${r.client}${r.phone?' · '+r.phone:''}\nSaída: ${fd(r.start)}  →  entrega prevista: ${fd(r.end)} (${dayDiff(r.start,r.end)||1} dia(s))\nAvaliador: ${I.by||'—'}${I.km?' · '+I.km+' km':''}${I.fuel?' · comb. '+I.fuel:''}\n${n?'Danos assinalados à saída: '+n:'Sem danos assinalados à saída'}`);
+      }
+      if(outL.length){const r=await notify(outL,s);if(!r.sent.length)for(const k of outU)await pool.query('delete from sent where key=$1',[k]);console.log('aviso saída',JSON.stringify(r))}
+    }
+    if(L.hour<(s.hour??9))return;
     const lines=[],undo=[];
     for(const {kind,data:r} of rows){
       if(kind!=='rents'||r.closed||r.start>L.date)continue;
