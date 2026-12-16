@@ -172,6 +172,11 @@ dialog.wide{width:min(1080px,96vw)}
 .ft.amanha{border-left-color:#e09a1a;background:#fffaf0}.ft.amanha .fs{color:var(--warn)}
 .ft.hoje,.ft.atrasado{border-left-color:var(--crit);background:#fff5f3}.ft.hoje .fs,.ft.atrasado .fs{color:var(--crit)}
 @media(max-width:960px){.fgrid{grid-template-columns:1fr 1fr}.fchips button{padding:7px 9px;font-size:11px}}
+
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sigs canvas{width:100%;height:auto;aspect-ratio:480/170;border:1px dashed #b9b9b2;background:#fff;touch-action:none;cursor:crosshair;display:block}.sgl{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);margin-top:4px}
+.cand{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-left:5px solid var(--black);padding:10px 12px;margin:8px 0;background:#fff}.cand small{display:block;color:var(--mute);margin-top:2px}
+.hint.warnbox{background:var(--warnbg);color:var(--warn)}.hint.okbox{background:var(--okbg);color:var(--ok)}
+@media(max-width:700px){.sigs{grid-template-columns:1fr}.cand{flex-direction:column;align-items:flex-start}}
 @media print{aside,.top .b,.noprint,.top>div{display:none!important}.app{display:block}body{background:#fff}.card{border:0}}
 </style></head><body>
 
@@ -184,7 +189,7 @@ dialog.wide{width:min(1080px,96vw)}
 <button class="nav" data-v="painel">Painel</button><button class="nav" data-v="calendario">Calendário</button><button class="nav" data-v="alugueres">Alugueres</button>
 <button class="nav" data-v="frota">Frota</button><button class="nav" id="moreb">Mais</button>
 <div id="more"><button class="nav" data-v="clientes">Clientes</button>
-<button class="nav" data-v="despesas">Despesas</button><button class="nav" data-v="relatorio">Relatórios</button><button class="nav" data-v="definicoes">Definições</button>
+<button class="nav" data-v="multas">Multas</button><button class="nav" data-v="despesas">Despesas</button><button class="nav" data-v="relatorio">Relatórios</button><button class="nav" data-v="definicoes">Definições</button>
 <div class="foot"><a href="#" id="out">Sair</a></div></div></aside>
 <main><div class="top"><h1 id="title"></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sync" id="sync"></span><button class="b sec" id="notifbtn" hidden>Avisos no browser</button><button class="b sig" id="newrent">+ Novo aluguer</button></div></div><div id="view"></div></main>
 </div>
@@ -197,8 +202,8 @@ dialog.wide{width:min(1080px,96vw)}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const K='alugueres_v3';
-let S=JSON.parse(localStorage.getItem(K)||'null')||{cars:[],rents:[],expenses:[],settings:{}};
-const norm=()=>{['cars','rents','expenses'].forEach(k=>S[k]=S[k]||[]);delete S.leads;S.settings=S.settings||{}};norm();
+let S=JSON.parse(localStorage.getItem(K)||'null')||{cars:[],rents:[],expenses:[],fines:[],settings:{}};
+const norm=()=>{['cars','rents','expenses','fines'].forEach(k=>S[k]=S[k]||[]);delete S.leads;S.settings=S.settings||{}};norm();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>ymd(new Date());
@@ -228,7 +233,7 @@ const clientMsg=r=>{const c=car(r.car)||{},l=diff(today(),r.end),q=l<0?'já term
 
 /* ---------- sincronização ---------- */
 let PW=localStorage.getItem('alug_pw')||'',synced={},pushing=Promise.resolve();
-const flat=()=>{const m={};['cars','rents','expenses'].forEach(k=>S[k].forEach(x=>m[k+'/'+x.id]=JSON.stringify(x)));if(Object.keys(S.settings).length)m['settings/main']=JSON.stringify({...S.settings,id:'main'});return m};
+const flat=()=>{const m={};['cars','rents','expenses','fines'].forEach(k=>S[k].forEach(x=>m[k+'/'+x.id]=JSON.stringify(x)));if(Object.keys(S.settings).length)m['settings/main']=JSON.stringify({...S.settings,id:'main'});return m};
 async function api(m,u,b,h){const r=await fetch('/api/'+u,{method:m,headers:{'x-pass':PW,'content-type':'application/json',...h},body:b});
  if(r.status===401){const e=new Error('401');e.auth=1;throw e}if(!r.ok)throw new Error(r.status);return r.json()}
 function setSync(ok){const s=$('#sync');s.className='sync'+(ok?'':' bad');s.textContent=ok?'Guardado':'Sem ligação: alterações só neste aparelho'}
@@ -296,6 +301,7 @@ function rentForm(pre={},editId){
   {id:'email',label:'Email (para avisos ao cliente)',type:'email',value:e?.email||pre.email||'',h:1},{id:'nif',label:'NIF',value:e?.nif||'',h:1},
   {id:'license',label:'Carta de condução (nº)',value:e?.license||'',h:1},{id:'kmOut',label:'Km à saída',type:'number',value:e?.kmOut||car(cid)?.km||'',h:1},
   {id:'start',label:'Saída',type:'date',value:e?.start||pre.start||today(),h:1},{id:'end',label:'Entrada',type:'date',value:e?.baseEnd||pre.end||add(today(),1),h:1},
+  {id:'startTime',label:'Hora de saída (opcional)',type:'time',value:e?.startTime||'',h:1},{id:'endTime',label:'Hora de entrega (opcional)',type:'time',value:e?.endTime||'',h:1},{id:'address',label:'Morada do cliente (para identificar o condutor)',value:e?.address||''},
   {id:'daily',label:'Diária (€)',type:'number',step:'0.01',value:e?.daily??'',h:1},{id:'deposit',label:'Caução (€)',type:'number',step:'0.01',value:e?.deposit??0,h:1},
   {id:'paid',label:'Pago agora (€)',type:'number',step:'0.01',value:0,h:1,},{id:'method',label:'Forma de pagamento',type:'select',value:'Dinheiro',options:PAY,h:1},
   {id:'q',type:'hint'},{id:'notes',label:'Notas',type:'textarea',value:e?.notes||''},
@@ -304,7 +310,7 @@ function rentForm(pre={},editId){
   if(!o.client||!o.start||!o.end||o.end<=o.start||!o.daily)return'Preencha cliente, datas válidas (entrada depois da saída) e diária.';
   const clash=overlap(o.car,o.start,o.end,editId);
   if(clash&&!confirm(`Atenção: este carro já tem um aluguer de ${clash.client} (${fd(clash.start)} a ${fd(clash.end)}) nestas datas. Guardar mesmo assim?`))return'Cancelado.';
-  const f={car:o.car,client:o.client,phone:o.phone,email:o.email,nif:o.nif,license:o.license,kmOut:o.kmOut,start:o.start,baseEnd:o.end,daily:o.daily,deposit:o.deposit,notes:o.notes};
+  const f={car:o.car,client:o.client,phone:o.phone,email:o.email,nif:o.nif,license:o.license,address:o.address,startTime:o.startTime,endTime:o.endTime,kmOut:o.kmOut,start:o.start,baseEnd:o.end,daily:o.daily,deposit:o.deposit,notes:o.notes};
   if(e){Object.assign(e,f);e.end=(e.ext||[]).length?e.ext[e.ext.length-1].to:o.end}
   else{S.rents.push({id:uid(),...f,end:o.end,ext:[],pays:o.paid>0?[{id:uid(),date:today(),amount:o.paid,method:o.method}]:[],created:new Date().toISOString()});view='alugueres';window._openIn=S.rents[S.rents.length-1].id}
   },e?'Guardar':'Registar aluguer',
@@ -352,7 +358,7 @@ function detail(id){const r=rent(id),c=car(r.car),[s,cl]=statusOf(r),l=diff(toda
  <b>${fd(r.start)} → ${fd(r.end)}</b> · ${days(r)} dias${r.kmOut?` · saída com ${r.kmOut} km`:''}${r.kmIn?` · entrada com ${r.kmIn} km`:''}</p>
  <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><span>Total</span><b>${eur(total(r))}</b></div><div class="kpi"><span>Pago</span><b>${eur(paid(r))}</b></div><div class="kpi ${owed(r)>0.005?'crit':''}"><span>Em falta</span><b>${eur(owed(r))}</b></div></div>
  <h2>Prolongamentos</h2>${(r.ext||[]).length?`<div class="scroll"><table><tr><th>Período</th><th class="n">Dias</th><th class="n">Diária</th><th class="n">Taxa</th><th class="n">Valor</th></tr>${r.ext.map(e=>`<tr><td>${fd(e.from)} → ${fd(e.to)}${e.note?`<br><small>${esc(e.note)}</small>`:''}</td><td class="n">${extDays(e)}</td><td class="n">${eur(e.daily)}</td><td class="n">${e.fee?eur(e.fee):'—'}</td><td class="n"><b>${eur(extDays(e)*e.daily+(+e.fee||0))}</b></td></tr>`).join('')}</table></div>`:'<p class="mut">Sem prolongamentos. Aluguer base: '+baseDays(r)+' dias × '+eur(r.daily)+'.</p>'}
- <h2 style="margin-top:16px">Pagamentos</h2>${(r.pays||[]).length?`<table>${r.pays.map(p=>`<tr><td>${fd(p.date)}</td><td>${esc(p.method||'')}${p.note?` · <small>${esc(p.note)}</small>`:''}</td><td class="n">${eur(p.amount)}</td></tr>`).join('')}</table>`:'<p class="mut">Sem pagamentos registados.</p>'}
+ ${finesOf(r.id)}<h2 style="margin-top:16px">Pagamentos</h2>${(r.pays||[]).length?`<table>${r.pays.map(p=>`<tr><td>${fd(p.date)}</td><td>${esc(p.method||'')}${p.note?` · <small>${esc(p.note)}</small>`:''}</td><td class="n">${eur(p.amount)}</td></tr>`).join('')}</table>`:'<p class="mut">Sem pagamentos registados.</p>'}
  <p class="mut">Caução: ${eur(r.deposit)}${r.closed?(r.depositReturned?' · devolvida':' · não devolvida'):''}</p>${r.notes?`<p><b>Notas:</b> ${esc(r.notes)}</p>`:''}
  <h2 style="margin-top:16px">Vistorias do carro</h2>${inspSummary(r)}
  <div class="acts" style="justify-content:flex-start;margin-top:16px">${r.closed?'':`<button class="b sig" data-a="ext" data-id="${r.id}">Prolongar</button><button class="b" data-a="pay" data-id="${r.id}">Pagamento</button>
@@ -361,8 +367,8 @@ function detail(id){const r=rent(id),c=car(r.car),[s,cl]=statusOf(r),l=diff(toda
  <button class="b sec" data-a="pdf" data-k="vistoria" data-id="${r.id}">PDF vistoria</button><button class="b sec" data-a="pdf" data-k="contrato" data-id="${r.id}">PDF contrato</button><button class="b sec" data-a="pdf" data-k="extrato" data-id="${r.id}">PDF extrato</button><button class="b sec" data-a="ics" data-id="${r.id}">Lembrete calendário</button><button class="b sec" data-a="editrent" data-id="${r.id}">Editar</button>
  ${r.closed?'':`<button class="b sec" data-a="fin" data-id="${r.id}">Terminar</button>`}<button class="b red" data-a="delrent" data-id="${r.id}">Apagar</button><button class="b sec" data-a="close2">Fechar</button></div>`)}
 
-async function pdf(kind,id,btn){const r=rent(id),c=car(r.car),old=btn?.textContent;if(btn)btn.textContent='A gerar…';
- try{const x=await fetch(`/api/pdf/${kind}/${id}`,{headers:{'x-pass':PW}});if(!x.ok)throw 0;const blob=await x.blob(),name=`${kind}-${(c?.plate||'aluguer').replace(/[^\w-]/g,'')}.pdf`,file=new File([blob],name,{type:'application/pdf'});
+async function pdf(kind,id,btn,fineId){const r=rent(id),c=car(r.car),old=btn?.textContent;if(btn)btn.textContent='A gerar…';
+ try{const x=await fetch(`/api/pdf/${kind}/${id}${fineId?'?fine='+fineId:''}`,{headers:{'x-pass':PW}});if(!x.ok)throw 0;const blob=await x.blob(),name=`${kind}-${(c?.plate||'aluguer').replace(/[^\w-]/g,'')}.pdf`,file=new File([blob],name,{type:'application/pdf'});
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:name})}catch{}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}}
  catch{alert('Não foi possível gerar o PDF. Verifique a ligação e tente novamente.')}
@@ -434,6 +440,7 @@ function inspect(rid,phase){
    <div><label for="i_clean">Limpeza</label><select id="i_clean"><option value=""></option>${CARSHAPES.clean.map(x=>`<option ${I.clean===x?'selected':''}>${x}</option>`).join('')}</select></div><div></div>
    <div class="full"><label>Itens presentes</label><div class="items">${CARSHAPES.items.map(x=>`<label class="chk"><input type="checkbox" data-it="${x[0]}" ${I.items[x[0]]?'checked':''}>${x[1]}</label>`).join('')}</div></div>
    <div class="full"><label for="i_notes">Notas gerais</label><textarea id="i_notes" rows="2">${esc(I.notes)}</textarea></div>
+   <div class="full"><label>Assinaturas (desenhe com o dedo)</label><div class="sigs"><div><canvas id="sg_a" width="480" height="170"></canvas><div class="sgl"><span>Avaliador</span><button type="button" class="b sm sec" data-clr="sg_a">Limpar</button></div></div><div><canvas id="sg_c" width="480" height="170"></canvas><div class="sgl"><span>Locatário (cliente)</span><button type="button" class="b sm sec" data-clr="sg_c">Limpar</button></div></div></div></div>
    <div class="full"><label>Fotografias dos danos</label><div class="phs" id="i_ph"></div><div id="i_st" class="mut"></div></div></div></div></div>
  <div class="dfoot"><button class="b sec" id="i_cancel">Cancelar</button><button class="b sig bigb" id="i_save">Guardar vistoria</button></div>`);
  const mk=$('#mk'),svg=$('#isvg');
@@ -464,7 +471,15 @@ function inspect(rid,phase){
   I.strokes=I.strokes.filter(x=>x.length>1);r.insp[phase]=I;
   if(phase==='out'&&I.km)r.kmOut=I.km;if(phase==='in'&&I.km){r.kmIn=I.km;if(c)c.km=I.km}
   removed.forEach(delPhoto);save();render();detail(rid)};
- drawMarks();pins();phs()}
+ drawMarks();pins();phs();
+ const pad=(id,key)=>{const cv=$('#'+id),x=cv.getContext('2d');x.lineWidth=3.2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
+  if(I[key]){const im=new Image();im.onload=()=>x.drawImage(im,0,0,cv.width,cv.height);im.src=I[key]}
+  let dn=false;const pt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);dn=true;const[px,py]=pt(e);x.beginPath();x.moveTo(px,py);x.lineTo(px+.1,py+.1);x.stroke()};
+  cv.onpointermove=e=>{if(!dn)return;const[px,py]=pt(e);x.lineTo(px,py);x.stroke()};
+  const up=()=>{if(!dn)return;dn=false;I[key]=cv.toDataURL('image/png')};cv.onpointerup=up;cv.onpointercancel=up;
+  $('[data-clr='+id+']').onclick=()=>{x.clearRect(0,0,cv.width,cv.height);I[key]=''}};
+ pad('sg_a','sigA');pad('sg_c','sigC')}
 
 function carDetail(id){const c=car(id),rs=S.rents.filter(r=>r.car===id).sort((a,b)=>b.start.localeCompare(a.start)),ex=S.expenses.filter(x=>x.car===id);
  const dmg=rs.filter(r=>nMarks(r.insp?.in)>0),b=busy(id);
@@ -487,7 +502,7 @@ function clientDetail(name){const rs=S.rents.filter(r=>r.client===name).sort((a,
 
 /* ---------- vistas ---------- */
 let view='painel',rf='ativos',q='';
-const TITLES={painel:'Painel',calendario:'Calendário',alugueres:'Alugueres',frota:'Frota',clientes:'Clientes',despesas:'Despesas',relatorio:'Relatórios',definicoes:'Definições'};
+const TITLES={painel:'Painel',calendario:'Calendário',alugueres:'Alugueres',frota:'Frota',clientes:'Clientes',multas:'Multas',despesas:'Despesas',relatorio:'Relatórios',definicoes:'Definições'};
 function rentRows(list){
  if(!list.length)return'<div class="empty">Sem alugueres.</div>';
  return`<div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Período</th><th>Estado</th><th class="n">Total</th><th class="n">Em falta</th></tr>`+
@@ -592,6 +607,67 @@ function clientes(){const m={};S.rents.forEach(r=>{const k=(r.phone||r.client).t
  <td><div class="acts"><button class="b sm sec" data-a="clientdet" data-id="${esc(c.name)}">Histórico</button><button class="b sm" data-a="newfor" data-id="${esc(c.name)}">Novo aluguer</button>${c.phone?`<a class="b sm sec" target="_blank" rel="noopener" href="${wa(c.phone,'Olá '+c.name+', ')}">WhatsApp</a>`:''}</div></td></tr>`).join('')}</table></div>`:'<div class="empty">Os clientes aparecem aqui depois do primeiro aluguer.</div>'}</div>`}
 
 let ef='';
+
+/* ---------- multas e identificação do condutor ---------- */
+let fq='',ff='todas',fdq={car:'',date:'',time:''};
+const FST=['Por tratar','Condutor identificado','Paga pelo cliente','Paga pela empresa'],FKIND=['Multa','Portagem','Estacionamento','Outro'];
+const endEff=r=>r.returned||r.end;
+function whoHad(carId,date,time){
+ if(!carId||!date)return[];
+ return S.rents.filter(r=>r.car===carId&&r.start<=date&&date<=endEff(r)).filter(r=>{
+  if(!time)return true;
+  if(date===r.start&&r.startTime&&time<r.startTime)return false;
+  if(date===endEff(r)&&r.endTime&&time>r.endTime)return false;return true}).sort((x,z)=>x.start.localeCompare(z.start))}
+const candHtml=(r,date,time)=>`<div class="cand"><div><b>${esc(r.client)}</b>${r.phone?` · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}${r.email?` · ${esc(r.email)}`:''}<small>${r.nif?'NIF '+esc(r.nif)+' · ':''}${r.license?'Carta '+esc(r.license)+' · ':''}${r.address?esc(r.address)+' · ':''}Aluguer ${fd(r.start)}${r.startTime?' '+r.startTime:''} → ${fd(endEff(r))}${r.endTime?' '+r.endTime:''}${r.closed?' (terminado)':''}</small></div><button class="b sm sig" data-a="newfine" data-car="${r.car}" data-date="${date}" data-time="${time||''}" data-rent="${r.id}">Registar multa</button></div>`;
+function findRes(){const {car:cid,date,time}=fdq;if(!cid||!date)return'<p class="mut">Escolha o carro e a data da infração.</p>';
+ const L=whoHad(cid,date,time);
+ if(!L.length){const near=S.rents.filter(r=>r.car===cid&&Math.abs(diff(date,r.start))<=3||r.car===cid&&Math.abs(diff(date,endEff(r)))<=3);
+  return`<div class="hint warnbox">Nenhum aluguer deste carro cobre ${fd(date)}${time?' às '+time:''}. Pode ter sido uso interno ou um aluguer não registado.</div>${near.length?'<p class="mut">Alugueres próximos desta data (confirme as horas):</p>'+near.map(r=>candHtml(r,date,time)).join(''):''}<div style="margin-top:10px"><button class="b sm sec" data-a="newfine" data-car="${cid}" data-date="${date}" data-time="${time||''}" data-rent="">Registar mesmo assim, sem condutor</button></div>`}
+ return(L.length>1?`<div class="hint warnbox">Dia de troca: ${L.length} clientes tiveram este carro em ${fd(date)}. ${time?'Pela hora indicada, estes são os possíveis.':'Indique a hora da infração para tentar distinguir.'}</div>`:'<div class="hint okbox">Condutor provável (único aluguer nessa data):</div>')+L.map(r=>candHtml(r,date,time)).join('')}
+function multas(){
+ const t=fq.toLowerCase(),L=S.fines.filter(f=>(ff==='todas'||f.status===ff)&&(!t||[car(f.car)?.plate,car(f.car)?.model,rent(f.rentId)?.client,f.ref,f.entity].join(' ').toLowerCase().includes(t))).sort((x,z)=>(z.date||'').localeCompare(x.date||''));
+ const open=S.fines.filter(f=>f.status==='Por tratar').length,due=S.fines.filter(f=>f.status==='Condutor identificado').reduce((s,f)=>s+(+f.amount||0),0);
+ const chips=['todas',...FST].map(k=>`<button data-a="finef" data-id="${k}" class="${ff===k?'on':''}">${k==='todas'?'Todas':k} <em>${k==='todas'?S.fines.length:S.fines.filter(f=>f.status===k).length}</em></button>`).join('');
+ return`<div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><span>Multas registadas</span><b>${S.fines.length}</b></div><div class="kpi ${open?'crit':''}"><span>Por tratar</span><b>${open}</b></div><div class="kpi"><span>A cobrar a clientes</span><b>${eur(due)}</b></div></div>
+ <div class="card"><h2>Quem tinha o carro?</h2><p class="mut" style="margin-top:0">Recebeu uma multa ou portagem? Indique a matrícula e a data (e a hora, se souber) e a app mostra o cliente que estava com o carro.</p>
+ <div class="fields"><div><label for="fd_car">Carro</label><select id="fd_car"><option value="">Escolher...</option>${S.cars.map(c=>`<option value="${c.id}" ${fdq.car===c.id?'selected':''}>${esc(label(c))}</option>`).join('')}</select></div><div><label for="fd_date">Data da infração</label><input id="fd_date" type="date" value="${esc(fdq.date)}"></div><div><label for="fd_time">Hora (opcional)</label><input id="fd_time" type="time" value="${esc(fdq.time)}"></div></div>
+ <div id="fd_res" style="margin-top:12px">${findRes()}</div></div>
+ <div class="tabs"><div class="fchips" style="margin:0">${chips}</div><button class="b sig" data-a="newfine" data-car="" data-date="" data-time="" data-rent="" style="margin-left:auto">+ Registar multa</button></div>
+ <input id="fqi" class="tlq" placeholder="Pesquisar por matrícula, cliente, nº do auto..." value="${esc(fq)}">
+ <div class="card" id="fl">${L.length?`<div class="scroll"><table><tr><th>Data</th><th>Carro</th><th>Tipo / auto</th><th>Condutor</th><th class="n">Valor</th><th>Estado</th></tr>${L.map(f=>{const r=rent(f.rentId);return`<tr class="click" data-a="finedet" data-id="${f.id}"><td>${fd(f.date)}${f.time?'<br><small>'+f.time+'</small>':''}</td><td>${esc(car(f.car)?.plate||'?')}</td><td>${esc(f.kind||'Multa')}${f.ref?'<br><small>'+esc(f.ref)+'</small>':''}</td><td>${r?esc(r.client):'<span class="mut">não identificado</span>'}</td><td class="n">${f.amount?eur(f.amount):'—'}</td><td><span class="pill ${f.status==='Por tratar'?'d':f.status==='Condutor identificado'?'w':'ok'}">${esc(f.status)}</span></td></tr>`}).join('')}</table></div>`:'<div class="empty">Sem multas registadas.</div>'}</div>`}
+function wireMultas(){
+ const upd=()=>{fdq={car:$('#fd_car').value,date:$('#fd_date').value,time:$('#fd_time').value};$('#fd_res').innerHTML=findRes()};
+ ['fd_car','fd_date','fd_time'].forEach(i=>$('#'+i).onchange=upd);$('#fd_time').oninput=upd;
+ $('#fqi').oninput=e=>{fq=e.target.value;const d=document.createElement('div');d.innerHTML=multas();$('#fl').innerHTML=d.querySelector('#fl').innerHTML}}
+function fineForm(pre={},editId){
+ const e=editId?S.fines.find(x=>x.id===editId):null,v=e||pre;
+ if(!S.cars.length)return alert('Primeiro adicione carros na Frota.');
+ form(e?'Editar multa':'Registar multa',[
+  {id:'car',label:'Carro',type:'select',value:v.car||S.cars[0].id,options:S.cars.map(c=>[c.id,label(c)])},
+  {id:'date',label:'Data da infração',type:'date',value:v.date||today(),h:1},{id:'time',label:'Hora (opcional)',type:'time',value:v.time||'',h:1},
+  {id:'rentId',label:'Cliente / condutor',type:'select',value:v.rentId||'',options:[['','Não identificado']]},{id:'who',type:'hint'},
+  {id:'kind',label:'Tipo',type:'select',value:v.kind||'Multa',options:FKIND.map(x=>[x,x]),h:1},{id:'amount',label:'Valor (€)',type:'number',step:'0.01',value:v.amount||'',h:1},
+  {id:'ref',label:'Nº do auto / processo',value:v.ref||'',h:1},{id:'entity',label:'Entidade (ANSR, câmara, Brisa...)',value:v.entity||'',h:1},
+  {id:'status',label:'Estado',type:'select',value:v.status||'Por tratar',options:FST.map(x=>[x,x])},{id:'notes',label:'Notas',type:'textarea',value:v.notes||''}
+ ],o=>{if(!o.date)return'Indique a data da infração.';
+  const f={car:o.car,date:o.date,time:o.time,rentId:o.rentId,kind:o.kind,amount:o.amount,ref:o.ref,entity:o.entity,status:o.status,notes:o.notes};
+  if(f.rentId&&f.status==='Por tratar')f.status='Condutor identificado';
+  if(e)Object.assign(e,f);else S.fines.push({id:uid(),...f,created:new Date().toISOString()});view='multas'},e?'Guardar':'Registar multa',
+ ()=>{const g=i=>$('#f_'+i);let first=true;
+  const upd=()=>{const L=whoHad(g('car').value,g('date').value,g('time').value),sel=g('rentId'),cur=first?(v.rentId||''):sel.value;
+   sel.innerHTML='<option value="">Não identificado</option>'+L.map(r=>`<option value="${r.id}">${esc(r.client)} (${fd(r.start)} → ${fd(endEff(r))})</option>`).join('');
+   const other=cur&&!L.some(r=>r.id===cur)&&rent(cur);if(other)sel.innerHTML+=`<option value="${cur}">${esc(other.client)} (atribuído manualmente)</option>`;
+   sel.value=cur&&(L.some(r=>r.id===cur)||other)?cur:(L.length===1?L[0].id:'');first=false;
+   const h=g('who');h.hidden=false;h.className='full hint '+(L.length===1?'okbox':L.length?'warnbox':'warnbox');
+   h.textContent=L.length===1?'Aluguer encontrado nessa data.':L.length>1?`Dia de troca: ${L.length} possíveis. Escolha o cliente (use a hora para distinguir).`:'Nenhum aluguer deste carro cobre esta data.'};
+  ['car','date','time'].forEach(i=>g(i).addEventListener('change',upd));upd()})}
+function fineDetail(id){const f=S.fines.find(x=>x.id===id);if(!f)return;const r=rent(f.rentId),c=car(f.car);
+ openD2(`<div class="top" style="margin-bottom:10px"><h2 style="margin:0;font-size:22px">${esc(f.kind||'Multa')} · ${esc(c?.plate||'?')}</h2><span class="pill ${f.status==='Por tratar'?'d':f.status==='Condutor identificado'?'w':'ok'}">${esc(f.status)}</span></div>
+ <p style="margin:0 0 12px"><b>${fd(f.date)}${f.time?' às '+f.time:''}</b>${f.amount?' · '+eur(f.amount):''}${f.ref?'<br>Auto / processo: '+esc(f.ref):''}${f.entity?'<br>Entidade: '+esc(f.entity):''}${f.notes?'<br><span class="mut">'+esc(f.notes)+'</span>':''}</p>
+ <h2>Condutor</h2>${r?candHtml(r,f.date,f.time).replace(/<button.*?<\/button>/,''):'<div class="hint warnbox">Condutor não identificado. Edite a multa para escolher o cliente.</div>'}
+ <div class="fields" style="margin-top:14px"><div><label for="fs_st">Estado</label><select id="fs_st">${FST.map(x=>`<option ${f.status===x?'selected':''}>${x}</option>`).join('')}</select></div><div style="align-self:end"><button class="b sec" data-a="finestat" data-id="${f.id}">Guardar estado</button></div></div>
+ <div class="dfoot" style="flex-wrap:wrap">${r?`<button class="b sig" data-a="finepdf" data-id="${f.id}">PDF identificação do condutor</button>`:''}${r?`<button class="b sec" data-a="detail" data-id="${r.id}">Abrir aluguer</button>`:''}<button class="b sec" data-a="finedit" data-id="${f.id}">Editar</button><button class="b red" data-a="findel" data-id="${f.id}">Apagar</button><button class="b sec" data-a="close2">Fechar</button></div>`)}
+const finesOf=rid=>{const L=S.fines.filter(f=>f.rentId===rid);return L.length?`<h2 style="margin-top:16px">Multas (${L.length})</h2><table>${L.map(f=>`<tr class="click" data-a="finedet" data-id="${f.id}"><td>${fd(f.date)}</td><td>${esc(f.kind||'Multa')}${f.ref?' · '+esc(f.ref):''}</td><td class="n">${f.amount?eur(f.amount):'—'}</td><td>${esc(f.status)}</td></tr>`).join('')}</table>`:''};
 function despesas(){const L=S.expenses.filter(x=>!ef||x.car===ef).sort((a,b)=>b.date.localeCompare(a.date)),T=L.reduce((a,x)=>a+x.amount,0);
  return`<div class="tabs"><select id="ef" style="width:auto;margin:0"><option value="">Todos os carros</option>${S.cars.map(c=>`<option value="${c.id}" ${ef===c.id?'selected':''}>${esc(label(c))}</option>`).join('')}</select><button class="b sig" data-a="newexp" style="margin-left:auto">+ Nova despesa</button></div>
  <div class="card">${L.length?`<div class="scroll"><table><tr><th>Data</th><th>Carro</th><th>Tipo</th><th>Nota</th><th class="n">Valor</th><th></th></tr>${L.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(car(x.car)?.plate)}</td><td>${esc(x.cat)}</td><td>${esc(x.note)}</td><td class="n">${eur(x.amount)}</td><td><button class="b sm red" data-a="delexp" data-id="${x.id}">Apagar</button></td></tr>`).join('')}<tr><th colspan="4">Total</th><th class="n">${eur(T)}</th><th></th></tr></table></div>`:'<div class="empty">Sem despesas registadas. Registe manutenção, combustível, seguro e multas para ver o resultado por carro.</div>'}</div>`}
@@ -629,8 +705,8 @@ function definicoes(){const s=SET(),v=(k,d='')=>esc(s[k]??d),ck=(k,d=true)=>(s[k
  <div class="dfoot" style="justify-content:flex-start"><button class="b sig" type="submit">Guardar definições</button><button class="b sec" type="button" data-a="testnotify">Enviar aviso de teste</button></div><div id="sres" class="hint" hidden></div></form>
  <div class="card noprint" style="max-width:760px"><h2>Cópia de segurança</h2><button class="b sec" data-a="export">Exportar todos os dados</button> <label style="display:inline-block;margin-left:12px">Importar <input type="file" accept=".json" id="imp" style="width:auto;display:inline-block"></label><p class="mut">As fotografias ficam guardadas no servidor e não vão na exportação.</p></div>`}
 
-const VIEWS={painel,calendario,alugueres,frota,clientes,despesas,relatorio,definicoes};
-function render(){$('#title').textContent=TITLES[view];$$('aside .nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));$('#moreb').classList.toggle('on',['clientes','despesas','relatorio','definicoes'].includes(view));
+const VIEWS={painel,calendario,alugueres,frota,clientes,multas,despesas,relatorio,definicoes};
+function render(){$('#title').textContent=TITLES[view];$$('aside .nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));$('#moreb').classList.toggle('on',['clientes','multas','despesas','relatorio','definicoes'].includes(view));
  $('#newrent').hidden=!['painel','alugueres','calendario'].includes(view);
  if(SET().name)$('#abrand').innerHTML=esc(SET().name)+'<i></i>';
  $('#view').innerHTML=VIEWS[view]();rtables();
@@ -638,6 +714,7 @@ function render(){$('#title').textContent=TITLES[view];$$('aside .nav[data-v]').
  if(view==='alugueres')$('#q').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;const h=VIEWS.alugueres();const d=document.createElement('div');d.innerHTML=h;$('#rl').innerHTML=d.querySelector('#rl').innerHTML}
  if(view==='calendario'&&$('#tlq'))$('#tlq').oninput=e=>{tlQ=e.target.value;const d=document.createElement('div');d.innerHTML=timeline();$('#tlbody').innerHTML=d.querySelector('#tlbody').innerHTML};
  if(view==='calendario'&&$('#nq'))$('#nq').oninput=e=>{nowQ=e.target.value;const d=document.createElement('div');d.innerHTML=fleetNow();$('#nbody').innerHTML=d.querySelector('#nbody').innerHTML};
+ if(view==='multas')wireMultas();
  if(view==='despesas')$('#ef').onchange=e=>{ef=e.target.value;render()};
  if(view==='definicoes')$('#sf').onsubmit=saveSettings;
  const im=$('#imp');if(im)im.onchange=()=>im.files[0]?.text().then(t=>{S=JSON.parse(t);norm();save();render()})}
@@ -663,8 +740,8 @@ function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[['Carro','Clien
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-rf]');if(!t)return;
  if(t.dataset.rf){rf=t.dataset.rf;return render()}
  const id=t.dataset.id,a=t.dataset.a,inD2=!!t.closest('#dlg2');
- if(inD2&&!['detail','pdf','cardetail','inspect','clientdet'].includes(a))$('#dlg2').close();
- ({nowf:()=>{nowF=id;render()},tlprev:()=>{tlS=add(tlS,-7);render()},tlnext:()=>{tlS=add(tlS,7);render()},tltoday:()=>{tlS=add(today(),-1);render()},calday:()=>{calD=id;render()},calprev:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7)-2,1);calM=ymd(d);render()},calnext:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7),1);calM=ymd(d);render()},caltoday:()=>{calM=today().slice(0,7)+'-01';calD=today();render()},calmode:()=>{calMode=id;render()},newrentday:()=>rentForm({start:id,end:add(id,1)}),detail:()=>detail(id),close2:()=>{},ext:()=>extend(id),pay:()=>payForm(id),fin:()=>{if(!rent(id).insp?.in&&confirm('Ainda não há vistoria de entrada. Quer fazê-la agora?'))return inspect(id,'in');finForm(id)},inspect:()=>inspect(id,t.dataset.p),cardetail:()=>carDetail(id),clientdet:()=>clientDetail(id),newrentcar:()=>rentForm({car:id}),pdf:()=>pdf(t.dataset.k,id,t),editrent:()=>rentForm({},id),delrent:()=>delRent(id),
+ if(inD2&&!['detail','pdf','cardetail','inspect','clientdet','finepdf'].includes(a))$('#dlg2').close();
+ ({newfine:()=>fineForm({car:t.dataset.car||undefined,date:t.dataset.date||undefined,time:t.dataset.time||undefined,rentId:t.dataset.rent||undefined}),finedet:()=>fineDetail(id),finedit:()=>fineForm({},id),finef:()=>{ff=id;render()},finestat:()=>{const f=S.fines.find(x=>x.id===id);f.status=$('#fs_st').value;save();render();fineDetail(id)},findel:()=>{if(confirm('Apagar esta multa?')){S.fines=S.fines.filter(x=>x.id!==id);save();render()}},finepdf:()=>{const f=S.fines.find(x=>x.id===id);pdf('condutor',f.rentId,t,id)},nowf:()=>{nowF=id;render()},tlprev:()=>{tlS=add(tlS,-7);render()},tlnext:()=>{tlS=add(tlS,7);render()},tltoday:()=>{tlS=add(today(),-1);render()},calday:()=>{calD=id;render()},calprev:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7)-2,1);calM=ymd(d);render()},calnext:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7),1);calM=ymd(d);render()},caltoday:()=>{calM=today().slice(0,7)+'-01';calD=today();render()},calmode:()=>{calMode=id;render()},newrentday:()=>rentForm({start:id,end:add(id,1)}),detail:()=>detail(id),close2:()=>{},ext:()=>extend(id),pay:()=>payForm(id),fin:()=>{if(!rent(id).insp?.in&&confirm('Ainda não há vistoria de entrada. Quer fazê-la agora?'))return inspect(id,'in');finForm(id)},inspect:()=>inspect(id,t.dataset.p),cardetail:()=>carDetail(id),clientdet:()=>clientDetail(id),newrentcar:()=>rentForm({car:id}),pdf:()=>pdf(t.dataset.k,id,t),editrent:()=>rentForm({},id),delrent:()=>delRent(id),
   ics:()=>ics(rent(id)),newcar:()=>carForm(),editcar:()=>carForm(id),delcar:()=>delCar(id),newexp:()=>expForm(id),delexp:()=>{if(confirm('Apagar despesa?')){S.expenses=S.expenses.filter(x=>x.id!==id);save();render()}},
   newfor:()=>{const p=[...S.rents].reverse().find(r=>r.client===id);rentForm({client:id,phone:p?.phone,email:p?.email})},
   export:()=>dl('alugueres-backup.json',JSON.stringify(S),'application/json'),csv,testnotify:testNotify,

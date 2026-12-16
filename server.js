@@ -2,7 +2,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),crypto=require(
 const {Pool}=require('pg');
 const PASS=process.env.APP_PASSWORD||'';
 const pool=new Pool({connectionString:process.env.DATABASE_URL});
-const KINDS=['cars','rents','expenses','settings'];
+const KINDS=['cars','rents','expenses','fines','settings'];
 const MIME={'.html':'text/html; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.js':'text/javascript'};
 const TZ='Europe/Lisbon';
 const clip=(v,n)=>String(v==null?'':v).slice(0,n);
@@ -30,7 +30,7 @@ async function api(req,res,u){
   if(!ok(req.headers['x-pass']))return send(res,401,{error:'unauthorized'});
   if(req.method==='GET'&&parts[1]==='state'){
     const {rows}=await pool.query('select kind,id,data from items');
-    const out={cars:[],rents:[],expenses:[],settings:{}};
+    const out={cars:[],rents:[],expenses:[],fines:[],settings:{}};
     rows.forEach(r=>{if(r.kind==='settings')out.settings=r.data;else out[r.kind].push(r.data)});
     return send(res,200,out);
   }
@@ -40,12 +40,13 @@ async function api(req,res,u){
     res.setHeader('set-cookie',`pk=${cookieVal()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000${sec}`);return send(res,200,{ok:true});
   }
   if(req.method==='GET'&&parts[1]==='pdf'){
-    const {rows}=await pool.query("select kind,id,data from items where (kind='rents' and id=$1) or kind='cars' or (kind='settings' and id='main')",[parts[3]]);
+    const {rows}=await pool.query("select kind,id,data from items where (kind='rents' and id=$1) or kind='cars' or (kind='settings' and id='main') or (kind='fines' and id=$2)",[parts[3],u.searchParams.get('fine')||'']);
     const r=rows.find(x=>x.kind==='rents')?.data;if(!r)return send(res,404,{error:'Aluguer não encontrado'});
     const c=rows.find(x=>x.kind==='cars'&&x.id===r.car)?.data||{},st=rows.find(x=>x.kind==='settings')?.data||{};
     let ph={S:[],E:[]};
     if(parts[2]==='vistoria'){for(const [k,key] of [['S','out'],['E','in']]){const ids=((r.insp&&r.insp[key]&&r.insp[key].photos)||[]).slice(0,8);if(ids.length){const q=await pool.query('select id,data from photos where id=any($1)',[ids]);ph[k]=ids.map(i=>q.rows.find(x=>x.id===i)?.data).filter(Boolean)}}}
-    const buf=await makePdf(parts[2],r,c,st,ph);
+    const fine=rows.find(x=>x.kind==='fines')?.data||null;
+    const buf=await makePdf(parts[2],r,c,st,ph,fine);
     res.writeHead(200,{'content-type':'application/pdf','content-disposition':`inline; filename="${parts[2]}-${(c.plate||'aluguer').replace(/[^\w-]/g,'')}.pdf"`});return res.end(buf);
   }
   if(parts[1]==='photos'){
@@ -93,15 +94,15 @@ function drawSheet(d,x,y,w,S,E){
   return CS.H*k;
 }
 const insTxt=(I,tag)=>((I&&I.pins)||[]).map((p,i)=>`${tag}${i+1}  ${p.n||'(sem nota)'}`);
-function makePdf(kind,r,c,s,ph){ph=ph||{S:[],E:[]};
+function makePdf(kind,r,c,s,ph,fine){ph=ph||{S:[],E:[]};
   return new Promise(resolve=>{
-    const d=new PDFDocument({size:'A4',margin:50,info:{Title:kind==='contrato'?'Contrato de aluguer':kind==='vistoria'?'Relatório de vistoria':'Extrato do aluguer'}}),bufs=[];
+    const d=new PDFDocument({size:'A4',margin:50,info:{Title:kind==='contrato'?'Contrato de aluguer':kind==='vistoria'?'Relatório de vistoria':kind==='condutor'?'Identificação do condutor':'Extrato do aluguer'}}),bufs=[];
     d.on('data',b=>bufs.push(b));d.on('end',()=>resolve(Buffer.concat(bufs)));
     const L=50,W=495,ink='#111111',mute='#666666';
     d.font('Helvetica-Bold').fontSize(18).fillColor(ink).text((s.name||'Aluguer de automóveis').toUpperCase(),L,50);
     d.font('Helvetica').fontSize(9).fillColor(mute).text([s.nif&&'NIF '+s.nif,s.address,s.phone,s.email].filter(Boolean).join('  ·  ')||' ',L,d.y+2);
     d.rect(L,d.y+10,60,4).fill('#ffc400');d.y+=28;
-    d.font('Helvetica-Bold').fontSize(14).fillColor(ink).text(kind==='contrato'?'CONTRATO DE ALUGUER DE AUTOMÓVEL':kind==='vistoria'?'RELATÓRIO DE VISTORIA':'EXTRATO DO ALUGUER',L,d.y);d.moveDown(.6);
+    d.font('Helvetica-Bold').fontSize(14).fillColor(ink).text(kind==='contrato'?'CONTRATO DE ALUGUER DE AUTOMÓVEL':kind==='vistoria'?'RELATÓRIO DE VISTORIA':kind==='condutor'?'IDENTIFICAÇÃO DO CONDUTOR':'EXTRATO DO ALUGUER',L,d.y);d.moveDown(.6);
     const h=t=>{d.moveDown(.7);d.font('Helvetica-Bold').fontSize(9).fillColor(mute).text(t.toUpperCase(),L,d.y,{characterSpacing:1});d.moveTo(L,d.y+2).lineTo(L+W,d.y+2).lineWidth(.7).strokeColor('#bbbbbb').stroke();d.y+=7};
     const row=(a,b,bold)=>{if(d.y>740)d.addPage();const y=d.y;d.font('Helvetica').fontSize(10).fillColor(mute).text(a,L,y,{width:150});const h1=d.heightOfString(a,{width:150});
       d.font(bold?'Helvetica-Bold':'Helvetica').fillColor(ink).text(String(b??''),L+155,y,{width:W-155});d.y=Math.max(y+h1,d.y)+3};
@@ -109,18 +110,24 @@ function makePdf(kind,r,c,s,ph){ph=ph||{S:[],E:[]};
     const cols=(vals,bold)=>{if(d.y>740)d.addPage();const y=d.y;let hh=15;
       vals.forEach((v,i)=>{d.font(bold?'Helvetica-Bold':'Helvetica').fontSize(9.5).fillColor(bold?mute:ink);const w=(XS[i+1]||W)-XS[i]-6;d.text(String(v),L+XS[i],y,{width:w,align:i>=1?'right':'left'});if(i===0)hh=Math.max(hh,d.heightOfString(String(v),{width:w})+5)});d.y=y+hh};
 
+    const sig=(b64,x,y,w,hh)=>{try{if(b64&&String(b64).startsWith('data:image'))d.image(Buffer.from(String(b64).split(',')[1],'base64'),x,y,{fit:[w,hh]})}catch{}};
+    const sigRow=I=>{if(d.y>712)d.addPage();const y=d.y+4;
+      sig(I&&I.sigA,L,y,200,44);sig(I&&I.sigC,L+285,y,200,44);
+      d.moveTo(L,y+48).lineTo(L+210,y+48).moveTo(L+285,y+48).lineTo(L+495,y+48).lineWidth(.7).strokeColor(ink).stroke();
+      d.font('Helvetica').fontSize(8.5).fillColor(mute).text('O Avaliador'+(I&&I.by?' — '+I.by:''),L,y+52,{width:260,lineBreak:false}).text('O Locatário',L+285,y+52,{width:210,lineBreak:false});d.y=y+68};
     const insBlock=(title,I,tag,prior)=>{
       if(d.y>520)d.addPage();h(title);
       if(I){row('Data',fd(I.date||'')+(I.by?'   ·   Avaliador: '+I.by:''));row('Km / combustível / limpeza',[I.km?I.km+' km':'',I.fuel&&'combustível '+I.fuel,I.clean&&I.clean].filter(Boolean).join('   ·   ')||'—');
         const have=CS.items.filter(x=>I.items&&I.items[x[0]]).map(x=>x[1]);row('Itens presentes',have.length?have.join(', '):'—')}
       else row('Estado','Vistoria não registada');
-      const y0=d.y+4,hh=drawSheet(d,L,y0,230,prior,I);
+      const y0=d.y+4,hh=drawSheet(d,L,y0,190,prior,I);
       const list=[...(prior?insTxt(prior,'S'):[]),...insTxt(I,tag)];
-      d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('DANOS E NOTAS',L+250,y0);let yy=y0+14;
+      d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('DANOS E NOTAS',L+215,y0);let yy=y0+14;
       d.font('Helvetica').fontSize(9).fillColor(ink);
-      (list.length?list:['Sem danos assinalados.']).forEach(t=>{d.text(t,L+250,yy,{width:W-250});yy=d.y+3});
-      if(I&&I.notes){d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('NOTAS GERAIS',L+250,yy+4);d.font('Helvetica').fontSize(9).fillColor(ink).text(I.notes,L+250,d.y+2,{width:W-250})}
+      (list.length?list:['Sem danos assinalados.']).forEach(t=>{d.text(t,L+215,yy,{width:W-215});yy=d.y+3});
+      if(I&&I.notes){d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('NOTAS GERAIS',L+215,yy+4);d.font('Helvetica').fontSize(9).fillColor(ink).text(I.notes,L+215,d.y+2,{width:W-215})}
       d.y=Math.max(y0+hh+6,d.y+6);
+      if(I&&kind==='vistoria')sigRow(I);
     };
     const photos=(arr,label)=>{if(!arr.length)return;if(d.y>690)d.addPage();d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text(label,L,d.y);let x=L,y=d.y+12;
       arr.slice(0,8).forEach(b=>{try{if(x+120>L+W){x=L;y+=92}if(y>740){d.addPage();y=50}d.image(b,x,y,{fit:[118,86]});x+=124}catch{}});d.y=y+92};
@@ -130,10 +137,15 @@ function makePdf(kind,r,c,s,ph){ph=ph||{S:[],E:[]};
     if(kind==='vistoria'){
       insBlock('Vistoria de saída',r.insp&&r.insp.out,'S',null);photos(ph.S,'FOTOGRAFIAS À SAÍDA');
       insBlock('Vistoria de entrada (danos a vermelho são os registados à entrada)',r.insp&&r.insp.in,'E',r.insp&&r.insp.out);photos(ph.E,'FOTOGRAFIAS À ENTRADA');
-      if(d.y>660)d.addPage();d.y=Math.max(d.y+40,d.y);
-      const ys=Math.min(d.y+30,740);d.moveTo(L,ys).lineTo(L+210,ys).moveTo(L+285,ys).lineTo(L+495,ys).lineWidth(.7).strokeColor(ink).stroke();
-      d.font('Helvetica').fontSize(9).fillColor(mute).text('O Avaliador',L,ys+4,{width:210,lineBreak:false}).text('O Locatário',L+285,ys+4,{width:210,lineBreak:false});
       d.font('Helvetica').fontSize(8).fillColor(mute).text('Documento gerado a '+fd(lisbon().date),L,785,{width:W,align:'right',lineBreak:false});d.end();return;
+    }
+    if(kind==='condutor'){
+      const f=fine||{};
+      h('Infração');row('Tipo',f.kind||'Multa');if(f.ref)row('Auto / processo',f.ref);if(f.entity)row('Entidade',f.entity);row('Data e hora',fd(f.date||'')+(f.time?'  ·  '+f.time:''),true);if(f.amount)row('Valor',eur(f.amount));
+      h('Condutor identificado');row('Nome',r.client,true);if(r.nif)row('NIF',r.nif);if(r.license)row('Carta de condução',r.license);if(r.address)row('Morada',r.address);if(r.phone)row('Telemóvel',r.phone);if(r.email)row('Email',r.email);
+      d.moveDown(1.2);d.font('Helvetica').fontSize(10).fillColor(ink).text(`Na qualidade de locador, declaramos que o veículo com a matrícula ${c.plate||''} se encontrava, à data e hora da infração acima indicada, alugado ao condutor identificado, ao abrigo de contrato de aluguer de veículo sem condutor com início a ${fd(r.start)} e termo previsto a ${fd(r.end)}. Solicita-se que as notificações relativas a esta infração sejam dirigidas ao locatário.`,L,d.y,{width:W,align:'justify'});
+      d.y=Math.max(d.y+70,640);d.moveTo(L+285,d.y).lineTo(L+495,d.y).lineWidth(.7).strokeColor(ink).stroke();d.font('Helvetica').fontSize(9).fillColor(mute).text('O Locador',L+285,d.y+4,{width:210});
+      d.font('Helvetica').fontSize(8).fillColor(mute).text('Documento gerado a '+fd(lisbon().date),L,780,{width:W,align:'right',lineBreak:false});d.end();return;
     }
     h('Valores');
     cols(['Descrição','Dias','Diária','Taxa','Valor'],true);
@@ -150,6 +162,7 @@ function makePdf(kind,r,c,s,ph){ph=ph||{S:[],E:[]};
       ['O locatário recebe o veículo em bom estado e compromete-se a devolvê-lo nas mesmas condições, na data acordada.','A caução é devolvida na entrega do veículo, após verificação do seu estado.','Qualquer prolongamento deve ser acordado previamente com o locador e implica o pagamento do valor correspondente.','O locatário é responsável por multas, portagens e infrações ocorridas durante o aluguer.','O veículo só pode ser conduzido pelo locatário, titular de carta de condução válida.']
         .forEach((t,i)=>{d.font('Helvetica').fontSize(9.5).fillColor(ink).text(`${i+1}. ${t}`,L,d.y,{width:W});d.moveDown(.3)});
       if(d.y>660)d.addPage();d.y=Math.max(d.y+60,690);
+      sig(r.insp&&r.insp.out&&r.insp.out.sigA,L,d.y-46,200,42);sig(r.insp&&r.insp.out&&r.insp.out.sigC,L+285,d.y-46,200,42);
       d.moveTo(L,d.y).lineTo(L+210,d.y).moveTo(L+285,d.y).lineTo(L+495,d.y).lineWidth(.7).strokeColor(ink).stroke();
       d.font('Helvetica').fontSize(9).fillColor(mute).text('O Locador',L,d.y+4,{width:210}).text('O Locatário',L+285,d.y+4-9.5,{width:210});
     }
