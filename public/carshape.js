@@ -1,6 +1,6 @@
 /* Desenho do carro (topo, lados, frente, traseira) e listas da vistoria. Usado no painel e nos PDFs. */
 var CARSHAPES={W:460,H:690,
- fuel:['Vazio','1/4','1/2','3/4','Cheio'],clean:['Limpo','Normal','Sujo'],
+ fuel:['Vazio','1/8','1/4','3/8','1/2','5/8','3/4','7/8','Cheio'],clean:['Limpo','Normal','Sujo'],
  items:[['chaves','Chaves'],['docs','Documentos do veículo'],['kit','Triângulo e colete'],['suplente','Pneu suplente / kit'],['tapetes','Tapetes'],['acess','Acessórios (rádio, GPS…)']],
  shapes:(function(){
   var I=[1,0,0,1,0,0],B=[1.19,0,0,1,-43.7,0],M=[-1,0,0,1,460,0],G='#e4e4df',T='#c9c9c3',out=[];
@@ -38,4 +38,13 @@ var CARSHAPES={W:460,H:690,
   return out})(),
  labels:[{t:'FRENTE',x:230,y:12,a:'m'},{t:'TRASEIRA',x:230,y:686,a:'m'},{t:'ESQUERDA',x:40,y:60,a:'m'},{t:'DIREITA',x:420,y:60,a:'m'}]
 };
+/* Indicador de combustível: posição 0 (Vazio) à esquerda … 8 (Cheio) à direita */
+CARSHAPES.fuelIdx=function(v){var i=CARSHAPES.fuel.indexOf(v);if(i<0&&v==='3/4')i=6;return i};
+CARSHAPES.fuelSvg=function(v,id){var i=CARSHAPES.fuelIdx(v),cx=120,cy=112,r=88,P=function(k,rr){var a=Math.PI*(1-k/8);return[(cx+rr*Math.cos(a)).toFixed(1),(cy-rr*Math.sin(a)).toFixed(1)]},o='<svg'+(id?' id="'+id+'"':'')+' viewBox="0 0 240 140" class="fgs" role="img" aria-label="Combustível: '+(i<0?'não indicado':v)+'">';
+ var a0=P(0,r),a1=P(8,r);o+='<path d="M'+a0+' A'+r+' '+r+' 0 0 1 '+a1+'" fill="none" stroke="#e4e4df" stroke-width="16" stroke-linecap="butt"/>';
+ if(i>0){var e=P(i,r);o+='<path d="M'+a0+' A'+r+' '+r+' 0 0 1 '+e+'" fill="none" stroke="'+(i<=2?'#d92d20':'#ffc400')+'" stroke-width="16"/>'}
+ for(var k=0;k<=8;k++){var t0=P(k,r-12),t1=P(k,r+(k%2?4:9));o+='<line x1="'+t0[0]+'" y1="'+t0[1]+'" x2="'+t1[0]+'" y2="'+t1[1]+'" stroke="#111" stroke-width="'+(k%2?1.2:2.4)+'"/>'}
+ [[0,'E'],[4,'½'],[8,'F']].forEach(function(q){var t=P(q[0],r-28);o+='<text x="'+t[0]+'" y="'+(+t[1]+5)+'" text-anchor="middle" font-size="15" font-weight="700" font-family="Archivo,Arial,sans-serif" fill="#111">'+q[1]+'</text>'});
+ if(i>=0){var n=P(i,r-6);o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+n[0]+'" y2="'+n[1]+'" stroke="#111" stroke-width="4" stroke-linecap="round"/>'}
+ o+='<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="#111"/><circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#ffc400"/></svg>';return o};
 if(typeof module!=='undefined')module.exports=CARSHAPES;

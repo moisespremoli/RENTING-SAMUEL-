@@ -79,6 +79,7 @@ dialog.wide{width:min(1080px,96vw)}
 .ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;border:1px solid var(--line);background:#fafaf8;padding:14px 16px;margin-bottom:16px}.ficha h3{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a84}.ficha div div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #ececE8;font-size:13px}.ficha span{color:#777}.ficha b{text-align:right}@media(max-width:760px){.ficha{grid-template-columns:1fr}}.sheet{max-width:460px;margin:0 auto;width:100%;height:auto;background:#fcfcfa;border:1px solid var(--line);display:block}.sheet.edit{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .insp{display:grid;grid-template-columns:1fr 1fr;gap:22px}.insum{display:grid;grid-template-columns:minmax(260px,1.1fr) 1fr;gap:16px}
 .pinrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.pinrow b{min-width:32px;font-size:13px}.pinrow input{margin:0}.pinrow button{border:1px solid #c9c9c3;background:#fff;width:34px;height:38px;flex:none}
+.fuelw{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#fgw{width:230px;max-width:100%;cursor:pointer;touch-action:manipulation}#fgw svg{width:100%;height:auto;display:block}.fctl{margin-bottom:14px;display:flex;align-items:center;gap:10px}.fctl b{min-width:70px;text-align:center;font-size:18px}.fctl .bigb{width:46px;font-size:22px}
 .dl{margin:6px 0;padding-left:18px}.items{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .bigb{padding:12px 18px;font-size:14px}.tabs button.on.draw{background:var(--crit);border-color:var(--crit)}
 @media(max-width:960px){.insp,.insum{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.brand,aside .foot{display:none}aside button.nav{white-space:nowrap}main{padding:18px 14px 50px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.tabs input{width:100%;margin:6px 0 0}}
@@ -436,7 +437,7 @@ function inspect(rid,phase){
   <div class="fields" style="margin-top:12px">
    <div><label for="i_by">Avaliador *</label><input id="i_by" value="${esc(I.by)}" autocomplete="off"></div><div><label for="i_date">Data</label><input id="i_date" type="date" value="${esc(I.date)}"></div>
    <div><label for="i_km">Quilómetros</label><input id="i_km" type="number" value="${esc(I.km)}"></div>
-   <div><label for="i_fuel">Combustível</label><select id="i_fuel"><option value=""></option>${CARSHAPES.fuel.map(x=>`<option ${I.fuel===x?'selected':''}>${x}</option>`).join('')}</select></div>
+   <div class="full"><label>Combustível — toque no mostrador ou use − / +</label><div class="fuelw"><div id="fgw"></div><div class="fctl"><button type="button" class="bigb" id="fu_m" aria-label="Menos">−</button><b id="fu_t"></b><button type="button" class="bigb" id="fu_p" aria-label="Mais">+</button></div><input type="hidden" id="i_fuel" value="${esc(I.fuel||'')}"></div></div>
    <div><label for="i_clean">Limpeza</label><select id="i_clean"><option value=""></option>${CARSHAPES.clean.map(x=>`<option ${I.clean===x?'selected':''}>${x}</option>`).join('')}</select></div><div></div>
    <div class="full"><label>Itens presentes</label><div class="items">${CARSHAPES.items.map(x=>`<label class="chk"><input type="checkbox" data-it="${x[0]}" ${I.items[x[0]]?'checked':''}>${x[1]}</label>`).join('')}</div></div>
    <div class="full"><label for="i_notes">Notas gerais</label><textarea id="i_notes" rows="2">${esc(I.notes)}</textarea></div>
@@ -468,6 +469,11 @@ function inspect(rid,phase){
  const setMode=m=>{mode=m;ta();$('#m_pin').classList.toggle('on',m==='pin');$('#m_draw').classList.toggle('on',m==='draw');$('#m_draw').classList.toggle('draw',m==='draw')};
  $('#m_pin').onclick=()=>setMode('pin');$('#m_draw').onclick=()=>setMode('draw');
  $('#m_undo').onclick=()=>{const h=hist.pop();if(h==='p'){I.pins.pop();pins()}else if(h==='s')I.strokes.pop();drawMarks()};
+ const fuelUI=()=>{const F=CARSHAPES.fuel,v=$('#i_fuel').value;$('#fgw').innerHTML=CARSHAPES.fuelSvg(v);$('#fu_t').textContent=v||'Não indicado'};
+ const fuelSet=i=>{i=Math.max(0,Math.min(8,i));$('#i_fuel').value=CARSHAPES.fuel[i];fuelUI()};
+ $('#fu_m').onclick=()=>{const i=CARSHAPES.fuelIdx($('#i_fuel').value);fuelSet(i<0?4:i-1)};$('#fu_p').onclick=()=>{const i=CARSHAPES.fuelIdx($('#i_fuel').value);fuelSet(i<0?4:i+1)};
+ $('#fgw').addEventListener('pointerdown',e=>{const sv=$('#fgw svg'),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(sv.getScreenCTM().inverse());let a=Math.atan2(112-q.y,q.x-120);if(a<0)a=q.x<120?Math.PI:0;fuelSet(Math.round((1-a/Math.PI)*8))});
+ fuelUI();
  const cleanup=()=>added.forEach(delPhoto);
  $('#dlg2').oncancel=cleanup;
  $('#i_cancel').onclick=()=>{cleanup();detail(rid)};

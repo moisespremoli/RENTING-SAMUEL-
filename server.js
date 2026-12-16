@@ -83,6 +83,12 @@ const waLink=(phone,text)=>{let d=String(phone||'').replace(/\D/g,'');if(d.lengt
 const PDFDocument=require('pdfkit');
 
 const CS=require('./public/carshape.js');
+function drawFuel(d,x,y,w,val){const i=CS.fuelIdx?CS.fuelIdx(val):-1;if(i<0)return 0;const k=w/240,cx=x+120*k,cy=y+112*k,r=88*k,P=(n,rr)=>{const a=Math.PI*(1-n/8);return[cx+rr*Math.cos(a),cy-rr*Math.sin(a)]};
+  const arc=(n,col)=>{const a=P(0,r),b=P(n,r);d.save().lineWidth(14*k).strokeColor(col).path(`M ${a[0]} ${a[1]} A ${r} ${r} 0 0 1 ${b[0]} ${b[1]}`).stroke().restore()};
+  arc(8,'#e4e4df');if(i>0)arc(i,i<=2?'#d92d20':'#ffc400');
+  for(let n=0;n<=8;n++){const a=P(n,r-12*k),b=P(n,r+(n%2?4:9)*k);d.save().lineWidth(n%2?.8:1.6).strokeColor('#111').moveTo(a[0],a[1]).lineTo(b[0],b[1]).stroke().restore()}
+  d.font('Helvetica-Bold').fontSize(8).fillColor('#111');[[0,'E'],[4,'1/2'],[8,'F']].forEach(q=>{const t=P(q[0],r-26*k);d.text(q[1],t[0]-10,t[1]-4,{width:20,align:'center',lineBreak:false})});
+  const nd=P(i,r-6*k);d.save().lineWidth(2.4).strokeColor('#111').moveTo(cx,cy).lineTo(nd[0],nd[1]).stroke().restore();d.circle(cx,cy,4*k+1).fill('#111');return 122*k+6}
 function drawSheet(d,x,y,w,S,E){
   const k=w/CS.W;
   CS.shapes.forEach(sh=>{d.save();d.transform(k*sh.m[0],0,0,k*sh.m[3],x+k*sh.m[4],y+k*sh.m[5]);d.path(sh.d).lineWidth((sh.w||1.4)*.75/k).strokeColor('#3a3a38');if(sh.f)d.fillColor(sh.f).fillAndStroke();else d.stroke();d.restore()});
@@ -119,6 +125,7 @@ function makePdf(kind,r,c,s,ph,fine){ph=ph||{S:[],E:[]};
     const insBlock=(title,I,tag,prior)=>{
       if(d.y>520)d.addPage();h(title);
       if(I){row('Data',fd(I.date||'')+(I.by?'   ·   Avaliador: '+I.by:''));row('Km / combustível / limpeza',[I.km?I.km+' km':'',I.fuel&&'combustível '+I.fuel,I.clean&&I.clean].filter(Boolean).join('   ·   ')||'—');
+        {const gy=d.y+2,gh=drawFuel(d,L,gy,100,I.fuel);if(gh){d.font('Helvetica').fontSize(8.5).fillColor(mute).text('Combustível: '+I.fuel,L+112,gy+22,{lineBreak:false});d.y=gy+gh}}
         const have=CS.items.filter(x=>I.items&&I.items[x[0]]).map(x=>x[1]);row('Itens presentes',have.length?have.join(', '):'—')}
       else row('Estado','Vistoria não registada');
       const y0=d.y+4,hh=drawSheet(d,L,y0,190,prior,I);
