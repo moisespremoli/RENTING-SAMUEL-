@@ -2,8 +2,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),crypto=require(
 const {Pool}=require('pg');
 const PASS=process.env.APP_PASSWORD||'';
 const pool=new Pool({connectionString:process.env.DATABASE_URL});
-const KINDS=['cars','rents','leads','expenses','settings'];
-const hits=new Map();
+const KINDS=['cars','rents','expenses','settings'];
 const MIME={'.html':'text/html; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.js':'text/javascript'};
 const TZ='Europe/Lisbon';
 const clip=(v,n)=>String(v==null?'':v).slice(0,n);
@@ -11,11 +10,12 @@ const lisbon=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{ti
 const dayDiff=(a,b)=>Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5);
 const fd=s=>s.split('-').reverse().join('/');
 const eur=n=>(+n||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const cookieVal=()=>crypto.createHmac('sha256',PASS).update('photo').digest('hex');
+const okCookie=h=>{const m=/(?:^|;\s*)pk=([a-f0-9]+)/.exec(h||'');if(!m||!PASS)return false;const a=Buffer.from(m[1]),b=Buffer.from(cookieVal());return a.length===b.length&&crypto.timingSafeEqual(a,b)};
 const ok=p=>{const a=Buffer.from(p||''),b=Buffer.from(PASS);return PASS&&a.length===b.length&&crypto.timingSafeEqual(a,b)};
 const send=(res,code,obj)=>{res.writeHead(code,{'content-type':'application/json'});res.end(JSON.stringify(obj))};
 const body=req=>new Promise((r,j)=>{let d='';req.on('data',c=>{d+=c;if(d.length>1e6)req.destroy()});req.on('end',()=>{try{r(JSON.parse(d||'{}'))}catch(e){j(e)}})});
 const raw=(req,max)=>new Promise((r,j)=>{const a=[];let n=0;req.on('data',c=>{n+=c.length;if(n>max){j(new Error('big'));req.destroy()}else a.push(c)});req.on('end',()=>r(Buffer.concat(a)));req.on('error',j)});
-const baseUrl=()=>process.env.PUBLIC_URL||(process.env.RAILWAY_PUBLIC_DOMAIN?'https://'+process.env.RAILWAY_PUBLIC_DOMAIN:'');
 
 /* valores de um aluguer (igual ao painel) */
 const baseDays=r=>Math.max(1,dayDiff(r.start,r.baseEnd||r.end));
@@ -24,69 +24,28 @@ const paid=r=>(r.pays||[]).reduce((a,p)=>a+(+p.amount||0),0);
 
 async function settings(){const {rows}=await pool.query("select data from items where kind='settings' and id='main'");return rows[0]?.data||{}}
 
-/* ---------- API pública ---------- */
-async function pub(req,res,parts){
-  const what=parts[2];
-  if(req.method==='GET'&&what==='config'){const s=await settings();
-    return send(res,200,{name:s.name||process.env.BUSINESS_NAME||'',phone:s.phone||process.env.PHONE||'',whatsapp:(s.whatsapp||process.env.WHATSAPP||'').replace(/\D/g,''),email:s.email||'',city:s.city||process.env.CITY||'',address:s.address||''})}
-  if(req.method==='GET'&&what==='fleet'){
-    const {rows}=await pool.query("select kind,data from items where kind in ('cars','rents')");
-    const t=lisbon().date;
-    const rents=rows.filter(r=>r.kind==='rents').map(r=>r.data).filter(r=>!r.closed&&r.end>=t);
-    const cars=rows.filter(r=>r.kind==='cars').map(r=>r.data).filter(c=>c.publish).map(c=>{
-      const mine=rents.filter(r=>r.car===c.id),cur=mine.filter(r=>r.start<=t).sort((a,b)=>b.end.localeCompare(a.end))[0];
-      return {id:c.id,model:clip(c.model,80),category:clip(c.category,40),year:+c.year||null,seats:+c.seats||null,trans:clip(c.trans,20),fuel:clip(c.fuel,20),
-        daily:+c.daily||0,daily7:+c.daily7||0,daily30:+c.daily30||0,photos:(c.photos||[]).slice(0,12),available:!cur,availableFrom:cur?cur.end:null,
-        busy:mine.map(r=>({start:r.start,end:r.end}))};
-    });
-    return send(res,200,{cars});
-  }
-  if(req.method==='GET'&&what==='rental'){
-    const {rows}=await pool.query("select data from items where kind='rents' and data->>'token'=$1",[clip(parts[3],60)]);
-    const r=rows[0]?.data;if(!r)return send(res,404,{error:'Aluguer não encontrado.'});
-    const c=(await pool.query("select data from items where kind='cars' and id=$1",[r.car])).rows[0]?.data||{};
-    const s=await settings();
-    const pend=(await pool.query("select 1 from items where kind='leads' and data->>'rent'=$1 limit 1",[r.id])).rowCount>0;
-    return send(res,200,{rent:{id:r.id,client:r.client,start:r.start,end:r.end,daily:r.daily,closed:!!r.closed},car:{model:c.model,plate:c.plate,photo:(c.photos||[])[0]||null},
-      contact:{name:s.name||'',phone:s.phone||'',whatsapp:(s.whatsapp||'').replace(/\D/g,'')},pending:pend});
-  }
-  const ip=(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();
-  const limited=()=>{const now=Date.now(),h=(hits.get(ip)||[]).filter(x=>now-x<36e5);if(h.length>=8)return true;h.push(now);hits.set(ip,h);return false};
-  if(req.method==='POST'&&what==='inquiry'){
-    if(limited())return send(res,429,{error:'Demasiados pedidos. Tente mais tarde ou contacte-nos por telefone.'});
-    const b=await body(req),now=Date.now();
-    const l={id:'l'+now.toString(36)+Math.random().toString(36).slice(2,6),type:'reserva',name:clip(b.name,100).trim(),phone:clip(b.phone,40).trim(),email:clip(b.email,120).trim(),car:clip(b.car,40),start:clip(b.start,10),end:clip(b.end,10),message:clip(b.message,600),created:new Date().toISOString()};
-    if(!l.name||l.phone.replace(/\D/g,'').length<6)return send(res,400,{error:'Indique o nome e um telemóvel válido.'});
-    if(b.website)return send(res,200,{ok:true});
-    await pool.query('insert into items(kind,id,data) values($1,$2,$3)',['leads',l.id,l]);
-    return send(res,200,{ok:true});
-  }
-  if(req.method==='POST'&&what==='extend'){
-    if(limited())return send(res,429,{error:'Demasiados pedidos. Tente mais tarde.'});
-    const b=await body(req);
-    const {rows}=await pool.query("select data from items where kind='rents' and data->>'token'=$1",[clip(b.token,60)]);
-    const r=rows[0]?.data;if(!r||r.closed)return send(res,404,{error:'Aluguer não encontrado.'});
-    if(!/^\d{4}-\d\d-\d\d$/.test(b.newEnd||'')||b.newEnd<=r.end)return send(res,400,{error:'Escolha uma data depois da entrega atual.'});
-    if(dayDiff(r.end,b.newEnd)>60)return send(res,400,{error:'Para mais de 60 dias, contacte-nos.'});
-    const now=Date.now(),l={id:'l'+now.toString(36)+Math.random().toString(36).slice(2,6),type:'ext',rent:r.id,name:r.client,phone:r.phone||'',car:r.car,start:r.end,end:b.newEnd,message:clip(b.message,400),created:new Date().toISOString()};
-    await pool.query('insert into items(kind,id,data) values($1,$2,$3)',['leads',l.id,l]);
-    return send(res,200,{ok:true});
-  }
-  send(res,404,{error:'not found'});
-}
-
 /* ---------- API privada ---------- */
 async function api(req,res,u){
   const parts=u.pathname.split('/').filter(Boolean);
-  if(parts[1]==='public')return pub(req,res,parts);
   if(!ok(req.headers['x-pass']))return send(res,401,{error:'unauthorized'});
   if(req.method==='GET'&&parts[1]==='state'){
     const {rows}=await pool.query('select kind,id,data from items');
-    const out={cars:[],rents:[],leads:[],expenses:[],settings:{}};
+    const out={cars:[],rents:[],expenses:[],settings:{}};
     rows.forEach(r=>{if(r.kind==='settings')out.settings=r.data;else out[r.kind].push(r.data)});
     return send(res,200,out);
   }
   if(req.method==='GET'&&parts[1]==='ping')return send(res,200,{ok:true});
+  if(req.method==='POST'&&parts[1]==='login'){
+    const sec=req.headers['x-forwarded-proto']==='https'?'; Secure':'';
+    res.setHeader('set-cookie',`pk=${cookieVal()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000${sec}`);return send(res,200,{ok:true});
+  }
+  if(req.method==='GET'&&parts[1]==='pdf'){
+    const {rows}=await pool.query("select kind,id,data from items where (kind='rents' and id=$1) or kind='cars' or (kind='settings' and id='main')",[parts[3]]);
+    const r=rows.find(x=>x.kind==='rents')?.data;if(!r)return send(res,404,{error:'Aluguer não encontrado'});
+    const c=rows.find(x=>x.kind==='cars'&&x.id===r.car)?.data||{},st=rows.find(x=>x.kind==='settings')?.data||{};
+    const buf=await makePdf(parts[2],r,c,st);
+    res.writeHead(200,{'content-type':'application/pdf','content-disposition':`inline; filename="${parts[2]}-${(c.plate||'aluguer').replace(/[^\w-]/g,'')}.pdf"`});return res.end(buf);
+  }
   if(parts[1]==='photos'){
     if(req.method==='POST'){
       const buf=await raw(req,6e6);if(buf.length<100)return send(res,400,{error:'Imagem inválida.'});
@@ -107,6 +66,55 @@ async function api(req,res,u){
   }
   if(req.method==='DELETE'){await pool.query('delete from items where kind=$1 and id=$2',[kind,id]);return send(res,200,{ok:true})}
   send(res,405,{error:'method'});
+}
+
+
+/* ---------- mensagem ao cliente e PDFs ---------- */
+const DEFAULT_MSG='Olá {cliente}, o seu aluguer do {carro} termina {quando}. Pretende prolongar? Diga-nos até quando e tratamos de tudo. Obrigado!';
+function clientMsg(s,r,c,left){
+  const quando=left<0?'já terminou a '+fd(r.end):left===0?'hoje ('+fd(r.end)+')':left===1?'amanhã ('+fd(r.end)+')':'a '+fd(r.end);
+  return (s.clientMsg||DEFAULT_MSG).replace(/\{cliente\}/g,r.client).replace(/\{carro\}/g,c.model||'carro').replace(/\{matricula\}/g,c.plate||'').replace(/\{data\}/g,fd(r.end)).replace(/\{quando\}/g,quando);
+}
+const waLink=(phone,text)=>{let d=String(phone||'').replace(/\D/g,'');if(d.length===9)d='351'+d;return d?`https://wa.me/${d}?text=${encodeURIComponent(text)}`:''};
+const PDFDocument=require('pdfkit');
+function makePdf(kind,r,c,s){
+  return new Promise(resolve=>{
+    const d=new PDFDocument({size:'A4',margin:50,info:{Title:kind==='contrato'?'Contrato de aluguer':'Extrato do aluguer'}}),bufs=[];
+    d.on('data',b=>bufs.push(b));d.on('end',()=>resolve(Buffer.concat(bufs)));
+    const L=50,W=495,ink='#111111',mute='#666666';
+    d.font('Helvetica-Bold').fontSize(18).fillColor(ink).text((s.name||'Aluguer de automóveis').toUpperCase(),L,50);
+    d.font('Helvetica').fontSize(9).fillColor(mute).text([s.nif&&'NIF '+s.nif,s.address,s.phone,s.email].filter(Boolean).join('  ·  ')||' ',L,d.y+2);
+    d.rect(L,d.y+10,60,4).fill('#ffc400');d.y+=28;
+    d.font('Helvetica-Bold').fontSize(14).fillColor(ink).text(kind==='contrato'?'CONTRATO DE ALUGUER DE AUTOMÓVEL':'EXTRATO DO ALUGUER',L,d.y);d.moveDown(.6);
+    const h=t=>{d.moveDown(.7);d.font('Helvetica-Bold').fontSize(9).fillColor(mute).text(t.toUpperCase(),L,d.y,{characterSpacing:1});d.moveTo(L,d.y+2).lineTo(L+W,d.y+2).lineWidth(.7).strokeColor('#bbbbbb').stroke();d.y+=7};
+    const row=(a,b,bold)=>{if(d.y>740)d.addPage();const y=d.y;d.font('Helvetica').fontSize(10).fillColor(mute).text(a,L,y,{width:150});const h1=d.heightOfString(a,{width:150});
+      d.font(bold?'Helvetica-Bold':'Helvetica').fillColor(ink).text(String(b??''),L+155,y,{width:W-155});d.y=Math.max(y+h1,d.y)+3};
+    const XS=[0,250,290,360,420];
+    const cols=(vals,bold)=>{if(d.y>740)d.addPage();const y=d.y;let hh=15;
+      vals.forEach((v,i)=>{d.font(bold?'Helvetica-Bold':'Helvetica').fontSize(9.5).fillColor(bold?mute:ink);const w=(XS[i+1]||W)-XS[i]-6;d.text(String(v),L+XS[i],y,{width:w,align:i>=1?'right':'left'});if(i===0)hh=Math.max(hh,d.heightOfString(String(v),{width:w})+5)});d.y=y+hh};
+    h('Cliente');row('Nome',r.client,true);if(r.phone)row('Telemóvel',r.phone);if(r.email)row('Email',r.email);if(r.nif)row('NIF',r.nif);if(r.license)row('Carta de condução',r.license);
+    h('Veículo');row('Marca / modelo',c.model);row('Matrícula',c.plate,true);if(r.kmOut)row('Km à saída',r.kmOut);if(r.kmIn)row('Km à entrada',r.kmIn);
+    h('Período');row('Levantamento',fd(r.start));row('Entrega',fd(r.end),true);row('Duração',`${baseDays(r)+(r.ext||[]).reduce((a,e)=>a+Math.max(1,dayDiff(e.from,e.to)),0)} dias`);
+    h('Valores');
+    cols(['Descrição','Dias','Diária','Taxa','Valor'],true);
+    cols([`Aluguer base (${fd(r.start)} a ${fd(r.baseEnd||r.end)})`,baseDays(r),eur(r.daily),'—',eur(baseDays(r)*r.daily)],false);
+    (r.ext||[]).forEach(e=>{const n=Math.max(1,dayDiff(e.from,e.to));cols([`Prolongamento (${fd(e.from)} a ${fd(e.to)})`,n,eur(e.daily),e.fee?eur(e.fee):'—',eur(n*e.daily+(+e.fee||0))],false)});
+    d.moveDown(.4);row('Total',eur(total(r)),true);row('Caução',eur(r.deposit));
+    if(kind==='extrato'){
+      h('Pagamentos');if((r.pays||[]).length){r.pays.forEach(p=>row(fd(p.date)+(p.method?'  ·  '+p.method:''),eur(p.amount)))}else row('—','Sem pagamentos registados');
+      d.moveDown(.4);row('Total pago',eur(paid(r)));row('Em falta',eur(total(r)-paid(r)),true);
+      if(r.closed)row('Caução',r.depositReturned?'Devolvida':'Por devolver');
+    }else{
+      h('Condições');
+      ['O locatário recebe o veículo em bom estado e compromete-se a devolvê-lo nas mesmas condições, na data acordada.','A caução é devolvida na entrega do veículo, após verificação do seu estado.','Qualquer prolongamento deve ser acordado previamente com o locador e implica o pagamento do valor correspondente.','O locatário é responsável por multas, portagens e infrações ocorridas durante o aluguer.','O veículo só pode ser conduzido pelo locatário, titular de carta de condução válida.']
+        .forEach((t,i)=>{d.font('Helvetica').fontSize(9.5).fillColor(ink).text(`${i+1}. ${t}`,L,d.y,{width:W});d.moveDown(.3)});
+      if(d.y>660)d.addPage();d.y=Math.max(d.y+60,690);
+      d.moveTo(L,d.y).lineTo(L+210,d.y).moveTo(L+285,d.y).lineTo(L+495,d.y).lineWidth(.7).strokeColor(ink).stroke();
+      d.font('Helvetica').fontSize(9).fillColor(mute).text('O Locador',L,d.y+4,{width:210}).text('O Locatário',L+285,d.y+4-9.5,{width:210});
+    }
+    d.font('Helvetica').fontSize(8).fillColor(mute).text('Documento gerado a '+fd(lisbon().date),L,780,{width:W,align:'right',lineBreak:false});
+    d.end();
+  });
 }
 
 /* ---------- avisos (WhatsApp / email) ---------- */
@@ -136,18 +144,16 @@ async function check(){
     if(L.hour<(s.hour??9))return;
     const {rows}=await pool.query("select kind,data from items where kind in ('cars','rents')");
     const cars=Object.fromEntries(rows.filter(r=>r.kind==='cars').map(r=>[r.data.id,r.data]));
-    const lines=[],undo=[],base=baseUrl();
+    const lines=[],undo=[];
     for(const {kind,data:r} of rows){
       if(kind!=='rents'||r.closed||r.start>L.date)continue;
       const left=dayDiff(L.date,r.end),c=cars[r.car]||{},type=left===1&&s.d1!==false?'d1':left===0&&s.d0!==false?'d0':left<0&&s.late!==false?'late':null;
       if(!type)continue;
       const key=`${type}:${r.id}:${r.end}`;if(!await firstTime(key))continue;undo.push(key);
       const owed=total(r)-paid(r),when=type==='d1'?'AMANHÃ':type==='d0'?'HOJE':`há ${-left} dia(s), em atraso`;
-      lines.push(`🚗 Aluguer termina ${when}: ${c.plate||''} ${c.model||''}\nCliente: ${r.client}${r.phone?' · '+r.phone:''}\nEntrega: ${fd(r.end)}${owed>0.005?'\nEm falta: '+eur(owed):''}`);
-      if(s.notifyClient&&r.email&&type!=='late'){
-        const link=base&&r.token?`\n\nPara prolongar o aluguer, use este link: ${base}/r/${r.token}`:'';
-        sendEmail(r.email,`O seu aluguer termina ${type==='d1'?'amanhã':'hoje'}`,`Olá ${r.client},\n\no aluguer do ${c.model||'automóvel'} termina ${type==='d1'?'amanhã':'hoje'} (${fd(r.end)}).${link}\n\n${s.name||''}${s.phone?'\n'+s.phone:''}`).catch(()=>{});
-      }
+      const msg=clientMsg(s,r,c,left),link=waLink(r.phone,msg);
+      lines.push(`🚗 Aluguer termina ${when}: ${c.plate||''} ${c.model||''}\nCliente: ${r.client}${r.phone?' · '+r.phone:''}\nEntrega: ${fd(r.end)}${owed>0.005?'\nEm falta: '+eur(owed):''}${link?'\n\n👉 Perguntar ao cliente se quer prolongar (toque para abrir o WhatsApp com a mensagem pronta):\n'+link:''}`);
+      if(s.notifyClient&&r.email&&type!=='late')sendEmail(r.email,`O seu aluguer termina ${type==='d1'?'amanhã':'hoje'}`,`${msg}\n\n${s.name||''}${s.phone?'\n'+s.phone:''}`).catch(()=>{});
     }
     for(const {kind,data:c} of rows){
       if(kind!=='cars')continue;
@@ -165,11 +171,13 @@ http.createServer(async(req,res)=>{
     const u=new URL(req.url,'http://x');
     if(u.pathname.startsWith('/api/'))return await api(req,res,u);
     if(u.pathname.startsWith('/photo/')){
+      if(!okCookie(req.headers.cookie)){res.writeHead(401);return res.end()}
       const {rows}=await pool.query('select mime,data from photos where id=$1',[u.pathname.slice(7)]);
       if(!rows[0]){res.writeHead(404);return res.end()}
-      res.writeHead(200,{'content-type':rows[0].mime,'cache-control':'public, max-age=31536000, immutable'});return res.end(rows[0].data);
+      res.writeHead(200,{'content-type':rows[0].mime,'cache-control':'private, max-age=31536000, immutable'});return res.end(rows[0].data);
     }
-    let f=u.pathname==='/'?'/index.html':u.pathname==='/admin'||u.pathname==='/admin/'?'/admin.html':u.pathname.startsWith('/r/')?'/rental.html':u.pathname;
+    if(u.pathname==='/robots.txt'){res.writeHead(200,{'content-type':'text/plain'});return res.end('User-agent: *\nDisallow: /\n')}
+    let f=u.pathname==='/'||u.pathname==='/admin'||u.pathname==='/admin/'?'/admin.html':u.pathname;
     const full=path.join(__dirname,'public',path.normalize(f).replace(/^(\.\.[/\\])+/,''));
     if(!full.startsWith(path.join(__dirname,'public'))||!fs.existsSync(full)||fs.statSync(full).isDirectory()){res.writeHead(404);return res.end('404')}
     res.writeHead(200,{'content-type':MIME[path.extname(full)]||'application/octet-stream','cache-control':'no-cache'});
