@@ -76,8 +76,8 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:8px}
 .bar.w{background:#e09a1a;color:#000}.bar.d{background:var(--crit)}.bar.r{background:#fff;color:#000;box-shadow:inset 0 0 0 2px var(--black)}.bar.x{background:#bdbdb7;color:#000}
 .today{position:absolute;top:0;bottom:0;width:2px;background:var(--sig);z-index:1}
 dialog.wide{width:min(1080px,96vw)}
-.sheet{width:100%;height:auto;background:#fcfcfa;border:1px solid var(--line);display:block}.sheet.edit{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
-.insp{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}.insum{display:grid;grid-template-columns:minmax(260px,1.1fr) 1fr;gap:16px}
+.ficha{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;border:1px solid var(--line);background:#fafaf8;padding:14px 16px;margin-bottom:16px}.ficha h3{margin:0 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a84}.ficha div div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #ececE8;font-size:13px}.ficha span{color:#777}.ficha b{text-align:right}@media(max-width:760px){.ficha{grid-template-columns:1fr}}.sheet{max-width:460px;margin:0 auto;width:100%;height:auto;background:#fcfcfa;border:1px solid var(--line);display:block}.sheet.edit{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.insp{display:grid;grid-template-columns:1fr 1fr;gap:22px}.insum{display:grid;grid-template-columns:minmax(260px,1.1fr) 1fr;gap:16px}
 .pinrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}.pinrow b{min-width:32px;font-size:13px}.pinrow input{margin:0}.pinrow button{border:1px solid #c9c9c3;background:#fff;width:34px;height:38px;flex:none}
 .dl{margin:6px 0;padding-left:18px}.items{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .bigb{padding:12px 18px;font-size:14px}.tabs button.on.draw{background:var(--crit);border-color:var(--crit)}
@@ -188,7 +188,7 @@ function form(title,fields,ok,okLabel,setup){
  $('#dcancel').onclick=()=>{cancel&&cancel();dlg.close()};
  dlg.oncancel=()=>cancel&&cancel();
  $('#df').onsubmit=e=>{e.preventDefault();const o={};fields.forEach(f=>{if(f.type==='html'||f.type==='hint')return;const el=$('#f_'+f.id);o[f.id]=f.type==='checkbox'?el.checked:f.type==='number'?(el.value===''?0:parseFloat(el.value.replace(',','.'))||0):el.value.trim()});
-  const err=ok(o);if(err)return alert(err);dlg.close();save();render()};
+  const err=ok(o);if(err)return alert(err);dlg.close();save();render();if(window._openIn){const i=window._openIn;window._openIn=null;setTimeout(()=>inspect(i,'out'),60)}};
  if(setup)setup({onCancel:fn=>cancel=fn})}
 const hint=(id,t)=>{const el=$('#f_'+id);el.hidden=!t;el.innerHTML=t||''};
 const PAY=['Dinheiro','MB Way','Transferência','Cartão','Outro'].map(x=>[x,x]);
@@ -214,7 +214,7 @@ function rentForm(pre={},editId){
   if(clash&&!confirm(`Atenção: este carro já tem um aluguer de ${clash.client} (${fd(clash.start)} a ${fd(clash.end)}) nestas datas. Guardar mesmo assim?`))return'Cancelado.';
   const f={car:o.car,client:o.client,phone:o.phone,email:o.email,nif:o.nif,license:o.license,kmOut:o.kmOut,start:o.start,baseEnd:o.end,daily:o.daily,deposit:o.deposit,notes:o.notes};
   if(e){Object.assign(e,f);e.end=(e.ext||[]).length?e.ext[e.ext.length-1].to:o.end}
-  else{S.rents.push({id:uid(),...f,end:o.end,ext:[],pays:o.paid>0?[{id:uid(),date:today(),amount:o.paid,method:o.method}]:[],created:new Date().toISOString()});view='alugueres'}
+  else{S.rents.push({id:uid(),...f,end:o.end,ext:[],pays:o.paid>0?[{id:uid(),date:today(),amount:o.paid,method:o.method}]:[],created:new Date().toISOString()});view='alugueres';window._openIn=S.rents[S.rents.length-1].id}
   },e?'Guardar':'Registar aluguer',
  ()=>{
   const g=i=>$('#f_'+i),quote=()=>{const c=car(g('car').value),n=diff(g('start').value,g('end').value);
@@ -308,7 +308,7 @@ function expForm(carId){if(!S.cars.length)return alert('Adicione primeiro um car
 
 /* ---------- vistoria: desenho do carro, avaliador, fotos ---------- */
 const COL={S:'#222222',E:'#b3261e',P:'#9a9a94'};
-const baseSheet=()=>CARSHAPES.shapes.map(sh=>`<path d="${sh.d}" transform="matrix(${sh.m.join(' ')})" fill="none" stroke="#555" stroke-width="2" stroke-linejoin="round"/>`).join('')+CARSHAPES.labels.map(l=>`<text x="${l.x}" y="${l.y}" font-size="11" fill="#8a8a84" text-anchor="${l.a==='m'?'middle':'start'}">${l.t}</text>`).join('');
+const baseSheet=()=>CARSHAPES.shapes.map(sh=>`<path d="${sh.d}" transform="matrix(${sh.m.join(' ')})" fill="${sh.f||'none'}" stroke="#3a3a38" stroke-width="${sh.w||1.4}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')+CARSHAPES.labels.map(l=>`<text x="${l.x}" y="${l.y}" font-size="11" font-weight="600" letter-spacing="1.5" fill="#8a8a84" text-anchor="${l.a==='m'?'middle':'start'}">${l.t}</text>`).join('');
 const marks=(I,tag,col)=>!I?'':(I.strokes||[]).map(st=>st.length>1?`<polyline points="${st.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`:'').join('')+(I.pins||[]).map((q,i)=>`<g><circle cx="${q.x}" cy="${q.y}" r="11" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${q.x}" y="${q.y+4}" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">${tag}${i+1}</text></g>`).join('');
 const sheetSvg=(S_,E_)=>`<svg class="sheet" viewBox="0 0 ${CARSHAPES.W} ${CARSHAPES.H}">${baseSheet()}${marks(S_,'S',COL.S)}${marks(E_,'E',COL.E)}</svg>`;
 const nMarks=I=>I?(I.pins||[]).length+(I.strokes||[]).filter(x=>x.length>1).length:0;
@@ -318,12 +318,17 @@ function inspSummary(r){const S_=r.insp?.out,E_=r.insp?.in;
  const ph=[...(S_?.photos||[]),...(E_?.photos||[])];
  return`<div class="insum"><div>${sheetSvg(S_,E_)}</div><div>${row('Saída',S_,'S')}${row('Entrada',E_,'E')}${S_&&E_&&nMarks(E_)?`<div class="hint" style="margin-top:10px">Danos registados à entrada: <b>${nMarks(E_)}</b></div>`:''}${lists.length?'<ul class="dl">'+lists.map(x=>'<li>'+x+'</li>').join('')+'</ul>':''}${ph.length?`<div class="phs">${ph.map(q=>`<a href="/photo/${q}" target="_blank"><div class="t"><img src="/photo/${q}" alt=""></div></a>`).join('')}</div>`:''}${E_?.notes||S_?.notes?`<p class="mut">${esc([S_?.notes&&'Saída: '+S_.notes,E_?.notes&&'Entrada: '+E_.notes].filter(Boolean).join(' · '))}</p>`:''}</div></div>`}
 
+const fichaHtml=(r,c)=>{const kv=(k,v)=>v?`<div><span>${k}</span><b>${esc(v)}</b></div>`:'';
+ return`<div class="ficha"><div><h3>Cliente</h3>${kv('Nome',r.client)}${kv('Telemóvel',r.phone)}${kv('Email',r.email)}${kv('NIF',r.nif)}${kv('Carta de condução',r.license)}</div>
+ <div><h3>Veículo</h3>${kv('Matrícula',c?.plate)}${kv('Modelo',c?.model)}${kv('Categoria',c?.category)}${kv('Ano',c?.year)}${kv('Caixa / comb.',[c?.trans,c?.fuel].filter(Boolean).join(' · '))}${kv('Km registados',c?.km)}</div>
+ <div><h3>Aluguer</h3>${kv('Levantamento',fd(r.start))}${kv('Entrega prevista',fd(r.end))}${kv('Duração',days(r)+' dias')}${kv('Caução',r.deposit?eur(r.deposit):'')}${kv('Notas',r.notes)}</div></div>`};
 function inspect(rid,phase){
  const r=rent(rid),c=car(r.car);r.insp=r.insp||{};
  const I=JSON.parse(JSON.stringify(r.insp[phase]||{by:'',date:today(),km:(phase==='out'?r.kmOut||c?.km:r.kmIn)||'',fuel:'',clean:'',items:{},pins:[],strokes:[],photos:[],notes:''}));
  I.pins=I.pins||[];I.strokes=I.strokes||[];I.photos=I.photos||[];I.items=I.items||{};
  const prior=phase==='in'?r.insp.out:null,tag=phase==='out'?'S':'E',col=COL[tag],added=[],removed=[],hist=[];let mode='pin';
- openD2(`<div class="top" style="margin-bottom:10px"><h2 style="margin:0">Vistoria de ${phase==='out'?'saída':'entrada'} · ${esc(c?.plate)} · ${esc(r.client)}</h2></div>
+ openD2(`<div class="top" style="margin-bottom:10px"><h2 style="margin:0">Ficha de ${phase==='out'?'entrega à saída':'receção à entrada'} · ${esc(c?.plate)}</h2></div>
+ ${fichaHtml(r,c)}
  <div class="insp"><div>
   <div class="tabs" style="margin-bottom:8px"><button id="m_pin" class="on bigb">📍 Marcar dano</button><button id="m_draw" class="bigb">✏️ Desenhar</button><button id="m_undo" class="bigb">↩ Desfazer</button></div>
   <svg id="isvg" class="sheet edit" viewBox="0 0 ${CARSHAPES.W} ${CARSHAPES.H}">${baseSheet()}<g id="mk"></g></svg>

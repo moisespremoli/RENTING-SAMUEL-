@@ -83,7 +83,7 @@ const PDFDocument=require('pdfkit');
 const CS=require('./public/carshape.js');
 function drawSheet(d,x,y,w,S,E){
   const k=w/CS.W;
-  CS.shapes.forEach(sh=>{d.save();d.transform(k*sh.m[0],0,0,k*sh.m[3],x+k*sh.m[4],y+k*sh.m[5]);d.path(sh.d).lineWidth(1.3/k).strokeColor('#555555').stroke();d.restore()});
+  CS.shapes.forEach(sh=>{d.save();d.transform(k*sh.m[0],0,0,k*sh.m[3],x+k*sh.m[4],y+k*sh.m[5]);d.path(sh.d).lineWidth((sh.w||1.4)*.75/k).strokeColor('#3a3a38');if(sh.f)d.fillColor(sh.f).fillAndStroke();else d.stroke();d.restore()});
   d.font('Helvetica').fontSize(5.5).fillColor('#777777');
   CS.labels.forEach(l=>d.text(l.t,l.a==='m'?x+k*l.x-60:x+k*l.x,y+k*l.y-4,{width:l.a==='m'?120:300,align:l.a==='m'?'center':'left',lineBreak:false}));
   const marks=(I,tag,col)=>{if(!I)return;
@@ -114,12 +114,12 @@ function makePdf(kind,r,c,s,ph){ph=ph||{S:[],E:[]};
       if(I){row('Data',fd(I.date||'')+(I.by?'   ·   Avaliador: '+I.by:''));row('Km / combustível / limpeza',[I.km?I.km+' km':'',I.fuel&&'combustível '+I.fuel,I.clean&&I.clean].filter(Boolean).join('   ·   ')||'—');
         const have=CS.items.filter(x=>I.items&&I.items[x[0]]).map(x=>x[1]);row('Itens presentes',have.length?have.join(', '):'—')}
       else row('Estado','Vistoria não registada');
-      const y0=d.y+4,hh=drawSheet(d,L,y0,300,prior,I);
+      const y0=d.y+4,hh=drawSheet(d,L,y0,230,prior,I);
       const list=[...(prior?insTxt(prior,'S'):[]),...insTxt(I,tag)];
-      d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('DANOS E NOTAS',L+315,y0);let yy=y0+14;
+      d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('DANOS E NOTAS',L+250,y0);let yy=y0+14;
       d.font('Helvetica').fontSize(9).fillColor(ink);
-      (list.length?list:['Sem danos assinalados.']).forEach(t=>{d.text(t,L+315,yy,{width:W-315});yy=d.y+3});
-      if(I&&I.notes){d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('NOTAS GERAIS',L+315,yy+4);d.font('Helvetica').fontSize(9).fillColor(ink).text(I.notes,L+315,d.y+2,{width:W-315})}
+      (list.length?list:['Sem danos assinalados.']).forEach(t=>{d.text(t,L+250,yy,{width:W-250});yy=d.y+3});
+      if(I&&I.notes){d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('NOTAS GERAIS',L+250,yy+4);d.font('Helvetica').fontSize(9).fillColor(ink).text(I.notes,L+250,d.y+2,{width:W-250})}
       d.y=Math.max(y0+hh+6,d.y+6);
     };
     const photos=(arr,label)=>{if(!arr.length)return;if(d.y>690)d.addPage();d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text(label,L,d.y);let x=L,y=d.y+12;
