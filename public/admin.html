@@ -9,8 +9,8 @@
 :root{--ink:#14151a;--ink2:#1d1e25;--paper:#f6f2ea;--card:#fff;--line:#e4ddd0;--text:#1b1c20;--mute:#6d6a62;--gold:#9a6b12;--goldbg:#f3e8cf;
 --ok:#1f7a4d;--okbg:#e2f2e9;--warn:#9a5b00;--warnbg:#fdf0d5;--crit:#b3261e;--critbg:#fbe4e1;
 --display:"Cormorant Garamond",Georgia,serif;--body:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--text);font:400 15px/1.5 var(--body)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{font-variant-numeric:lining-nums;margin:0;background:var(--paper);color:var(--text);font:400 15px/1.5 var(--body)}
 .app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
 aside{background:var(--ink);color:#e9e4d8;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
 .brand{font:600 24px var(--display);padding:0 10px 18px;letter-spacing:.03em}.brand i{color:#c8a96a;font-style:normal}
@@ -38,7 +38,7 @@ button,.b{font:inherit;cursor:pointer}
 .al.w{background:var(--warnbg);border-color:#e0a84f;color:var(--warn)}.al.d{background:var(--critbg);border-color:var(--crit);color:var(--crit)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
-td{padding:11px 10px;border-bottom:1px solid #eee8db;vertical-align:middle}
+td b{white-space:nowrap}td{padding:11px 10px;border-bottom:1px solid #eee8db;vertical-align:middle}
 tr:last-child td{border-bottom:0}td.n,th.n{text-align:right}
 .scroll{overflow-x:auto}
 .pill{display:inline-flex;gap:5px;align-items:center;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
