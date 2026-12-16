@@ -2,149 +2,197 @@
 <html lang="pt-PT"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aluguer de automóveis</title>
-<meta name="description" content="Aluguer de automóveis com atendimento direto, preços por dia claros e reserva em minutos.">
+<meta name="description" content="Aluguer de automóveis com preço por dia claro, disponibilidade em tempo real e reserva em minutos.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
-/* Layout: página única editorial, tinta escura com dourado velho; grelha de 12 colunas implícita, frota em cartões largos */
-:root{--ink:#0f1013;--ink2:#17181d;--line:#2a2b32;--ivory:#f3ede1;--mute:#a49f93;--gold:#c8a96a;--gold2:#e2cb94;--ok:#7fc79b;--warn:#e0a84f;
---display:"Cormorant Garamond",Georgia,"Times New Roman",serif;--body:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+/* Layout: grotesca larga em maiúsculas, preto e branco com um amarelo de sinalização; secções alternadas escuras e claras */
+:root{--black:#0a0a0a;--ink:#141414;--white:#fff;--paper:#f1f1ef;--line:#2b2b2b;--lineL:#d8d8d4;--mute:#8d8d88;--muteL:#5d5d58;--sig:#ffc400;--ok:#2fbf71;--warn:#ff8a3d;
+--font:Archivo,"Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}
-body{font-variant-numeric:lining-nums;margin:0;background:var(--ink);color:var(--ivory);font:400 16px/1.65 var(--body)}
-a{color:inherit}
-.wrap{max-width:1160px;margin:auto;padding:0 24px}
-header{position:sticky;top:0;z-index:10;background:#0f1013ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;justify-content:space-between;align-items:center;height:68px;gap:16px}
-.logo{font:600 24px var(--display);letter-spacing:.04em;text-decoration:none}
-.logo i{color:var(--gold);font-style:normal}
-nav{display:flex;gap:28px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
-nav a{text-decoration:none;color:var(--mute)}nav a:hover,nav a:focus-visible{color:var(--ivory)}
-.btn{display:inline-block;background:var(--gold);color:#17130a;font-weight:700;text-decoration:none;padding:13px 26px;border:0;border-radius:2px;letter-spacing:.06em;text-transform:uppercase;font-size:13px;cursor:pointer;font-family:var(--body)}
-.btn:hover{background:var(--gold2)}.btn.line{background:none;color:var(--ivory);border:1px solid var(--gold)}
-.btn.line:hover{background:#c8a96a22}
-:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
-.hero{padding:96px 0 72px;border-bottom:1px solid var(--line);background:radial-gradient(900px 400px at 85% 0,#c8a96a1c,transparent 70%)}
-.eyebrow{color:var(--gold);letter-spacing:.22em;text-transform:uppercase;font-size:12px;font-weight:700}
-h1{font:500 clamp(46px,8vw,104px)/.98 var(--display);margin:18px 0 26px;max-width:11ch;text-wrap:balance}
-h1 em{color:var(--gold);font-weight:500}
-.lead{max-width:52ch;color:#cfc9bb;font-size:18px;margin:0 0 36px}
-.cta{display:flex;gap:14px;flex-wrap:wrap}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:72px;border-top:1px solid var(--line)}
-.facts div{padding:22px 24px 0 0}.facts b{display:block;font:500 40px var(--body);letter-spacing:-.02em;color:var(--gold2)}
-.facts span{color:var(--mute);font-size:14px}
-section{padding:88px 0;border-bottom:1px solid var(--line)}
-h2{font:500 clamp(34px,5vw,56px)/1.05 var(--display);margin:10px 0 40px;text-wrap:balance}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:24px}
-.car{background:var(--ink2);border:1px solid var(--line);display:flex;flex-direction:column}
-.car .pic{aspect-ratio:16/10;background:linear-gradient(135deg,#22232a,#14151a);display:grid;place-items:center;overflow:hidden}
-.car .pic img{width:100%;height:100%;object-fit:cover}
-.car .pic svg{width:62%;opacity:.55}
-.car .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
-.car small{color:var(--mute);letter-spacing:.14em;text-transform:uppercase;font-size:11px}
-.car h3{font:600 28px/1.1 var(--display);margin:0}
-.price{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:end;gap:10px}
-.price b{font:700 28px var(--body);color:var(--gold2)}.price span{color:var(--mute);font-size:13px}
-.pill{font-size:12px;padding:3px 10px;border:1px solid;border-radius:99px;white-space:nowrap}
-.pill.ok{color:var(--ok);border-color:#7fc79b66}.pill.no{color:var(--warn);border-color:#e0a84f66}
-.car .btn{margin-top:14px;text-align:center}
-.empty{color:var(--mute);border:1px dashed var(--line);padding:40px;text-align:center}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
-.steps div{border-top:1px solid var(--gold);padding-top:18px}
-.steps b{font:500 22px var(--display);color:var(--gold2);display:block;margin-bottom:6px}
-.steps p{margin:0;color:#cfc9bb}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:64px}
-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-form .full{grid-column:1/-1}
-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:block}
-input,select,textarea{width:100%;margin-top:6px;background:var(--ink2);color:var(--ivory);border:1px solid var(--line);border-radius:2px;padding:13px 14px;font:inherit}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
-.msg{padding:14px 16px;border-left:3px solid var(--gold);background:var(--ink2);margin-top:14px}
+body{margin:0;background:var(--black);color:var(--white);font:400 16px/1.6 var(--font);font-variant-numeric:lining-nums tabular-nums}
+a{color:inherit}.wrap{max-width:1240px;margin:auto;padding:0 28px}
+.disp{font-family:var(--font);font-stretch:118%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+header{position:sticky;top:0;z-index:20;background:#0a0a0aee;backdrop-filter:blur(10px)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:72px;gap:16px}
+.logo{font-stretch:125%;font-weight:900;font-size:20px;letter-spacing:.02em;text-transform:uppercase;text-decoration:none}
+.logo i{display:inline-block;width:10px;height:10px;background:var(--sig);margin-left:6px}
+nav{display:flex;gap:30px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+nav a{text-decoration:none;color:#b5b5b0}nav a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--sig);color:#000;font:700 12px/1 var(--font);font-stretch:112%;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;padding:17px 28px;border:0;cursor:pointer}
+.btn:hover{background:#fff}.btn.ghost{background:none;color:#fff;box-shadow:inset 0 0 0 1px #fff}.btn.ghost:hover{background:#fff;color:#000}
+.btn.dark{background:#000;color:#fff}.btn.dark:hover{background:var(--sig);color:#000}
+:focus-visible{outline:3px solid var(--sig);outline-offset:3px}
+.hero{padding:72px 0 0;overflow:hidden}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--sig)}
+h1{margin:22px 0 28px;font-size:clamp(44px,9.4vw,136px)}
+h1 span{display:block}h1 .o{color:transparent;-webkit-text-stroke:2px #fff}
+.hero p.lead{max-width:46ch;font-size:19px;color:#c9c9c4;margin:0 0 34px}
+.search{display:grid;grid-template-columns:1fr 1fr auto;gap:1px;background:var(--line);margin-top:56px;border-top:1px solid var(--line)}
+.search div{background:var(--black);padding:20px 22px}
+.search label{display:block;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.search input{width:100%;background:none;border:0;color:#fff;font:600 20px var(--font);padding:6px 0 0;color-scheme:dark}
+.search .go{display:flex;align-items:stretch;padding:0}.search .go .btn{width:100%;justify-content:center;padding:0 40px}
+section{padding:96px 0;scroll-margin-top:72px}
+.light{background:var(--paper);color:#0a0a0a}
+h2{font-size:clamp(34px,5.4vw,76px);margin:14px 0 48px;font-stretch:118%}
+.fhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.fhead .info{color:var(--muteL);max-width:40ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
+.car{background:#fff;border:1px solid var(--lineL);display:flex;flex-direction:column;cursor:pointer;color:#0a0a0a}
+.car:hover .pic img{transform:scale(1.04)}
+.pic{aspect-ratio:4/3;background:#e6e6e2;overflow:hidden;position:relative;display:grid;place-items:center}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.pic svg{width:58%;opacity:.35}
+.tag{position:absolute;left:0;top:18px;background:#000;color:#fff;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:7px 14px}
+.tag.ok{background:var(--sig);color:#000}.tag.no{background:#000;color:var(--warn)}
+.cbody{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cbody small{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muteL)}
+.cbody h3{margin:0;font-size:28px}
+.specs{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--muteL)}
+.cprice{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:end;border-top:1px solid var(--lineL);gap:10px}
+.cprice b{font-size:34px;font-stretch:112%;font-weight:800;letter-spacing:-.02em}.cprice span{font-size:13px;color:var(--muteL)}
+.cprice .est{text-align:right;font-size:13px;color:var(--muteL)}.cprice .est b{display:block;font-size:22px;color:#000}
+.empty{padding:50px;color:var(--muteL);background:#fff;grid-column:1/-1;text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--line)}
+.steps div{background:var(--black);padding:34px 30px 40px}
+.steps b{display:block;font-size:80px;font-stretch:125%;font-weight:900;color:var(--sig);line-height:1;margin-bottom:22px}
+.steps h3{margin:0 0 8px;font-size:22px}.steps p{margin:0;color:#b5b5b0}
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.perks div{border-top:3px solid #000;padding-top:16px}.perks b{display:block;font-size:20px;font-stretch:112%;font-weight:800;text-transform:uppercase;margin-bottom:6px}
+.perks p{margin:0;color:var(--muteL);font-size:15px}
+.two{display:grid;grid-template-columns:5fr 6fr;gap:70px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+form>div{background:var(--black);padding:14px 18px}form .full{grid-column:1/-1}
+label.l{display:block;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+input.i,select.i,textarea.i{width:100%;background:none;border:0;color:#fff;font:500 18px var(--font);padding:6px 0 4px;color-scheme:dark}
+select.i option{background:#000}textarea.i{resize:vertical}
+input.i:focus,select.i:focus,textarea.i:focus{outline:none}form>div:focus-within{box-shadow:inset 0 -3px var(--sig)}
+.msg{padding:16px 18px;background:#1b1b1b;border-left:4px solid var(--sig);margin-top:2px}
 .hp{position:absolute;left:-9999px}
-ul.plain{list-style:none;padding:0;margin:0;display:grid;gap:14px}
-ul.plain li{padding-left:22px;position:relative;color:#cfc9bb}
-ul.plain li::before{content:"";position:absolute;left:0;top:.7em;width:10px;height:1px;background:var(--gold)}
-footer{padding:36px 0;color:var(--mute);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:820px){nav{display:none}.facts,.steps,.two{grid-template-columns:1fr}.two{gap:40px}form{grid-template-columns:1fr}.hero{padding:56px 0 48px}section{padding:60px 0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.contact p{margin:0 0 6px;font-size:18px}.contact a{color:var(--sig)}
+footer{background:#000;padding:34px 0;color:var(--mute);font-size:13px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+dialog{border:0;padding:0;background:#fff;color:#0a0a0a;width:min(1000px,96vw);max-height:94vh;overflow:auto}
+dialog::backdrop{background:#000c}
+.dx{position:absolute;right:0;top:0;z-index:2;background:#000;color:#fff;border:0;width:52px;height:52px;font-size:22px;cursor:pointer}
+.dgrid{display:grid;grid-template-columns:1.3fr 1fr}
+.gal{background:#e6e6e2}.gal .main{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}.gal .main img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:flex;gap:2px;padding:2px;overflow-x:auto}.thumbs button{border:0;padding:0;width:84px;height:62px;flex:none;opacity:.6;cursor:pointer;background:#ccc}.thumbs button.on{opacity:1;outline:3px solid var(--sig);outline-offset:-3px}.thumbs img{width:100%;height:100%;object-fit:cover}
+.dinfo{padding:36px 32px}.dinfo h3{margin:6px 0 16px;font-size:34px}
+.dinfo table{width:100%;border-collapse:collapse;margin:14px 0 24px}.dinfo td{padding:9px 0;border-bottom:1px solid var(--lineL)}.dinfo td:last-child{text-align:right;font-weight:700}
+@media(max-width:900px){nav{display:none}.search{grid-template-columns:1fr 1fr}.search .go{grid-column:1/-1}.search .go .btn{padding:20px}.steps,.perks{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:40px}.dgrid{grid-template-columns:1fr}}
+@media(max-width:560px){.search,.steps,.perks,form{grid-template-columns:1fr}section{padding:64px 0}.wrap{padding:0 18px}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic img{transition:none}}
 </style></head><body>
-<header><div class="wrap"><a class="logo" href="#top" id="brand">Rent<i>·</i>a·Car</a>
-<nav aria-label="Principal"><a href="#frota">Frota</a><a href="#como">Como funciona</a><a href="#condicoes">Condições</a><a href="#reservar">Reservar</a></nav>
+<header><div class="wrap"><a class="logo" href="#top" id="brand">Rent<i></i></a>
+<nav aria-label="Principal"><a href="#frota">Frota</a><a href="#como">Como funciona</a><a href="#vantagens">Vantagens</a><a href="#reservar">Contacto</a></nav>
 <a class="btn" href="#reservar">Reservar</a></div></header>
 
 <main id="top">
 <div class="hero"><div class="wrap">
-<div class="eyebrow" id="city">Aluguer de automóveis</div>
-<h1>Chave na mão, <em>sem complicações.</em></h1>
-<p class="lead">Escolha o carro, diga-nos as datas e tratamos do resto. Preço por dia claro, atendimento direto com quem lhe entrega a chave.</p>
-<div class="cta"><a class="btn" href="#frota">Ver a frota</a><a class="btn line" href="#reservar">Pedir reserva</a><a class="btn line" id="wa" href="#" hidden>WhatsApp</a></div>
-<div class="facts"><div><b>1 dia</b><span>aluguer mínimo</span></div><div><b>Sem surpresas</b><span>valor da diária e caução combinados à partida</span></div><div><b>Prolongue</b><span>a qualquer momento, com um telefonema</span></div></div>
+<div class="kicker" id="city">Aluguer de automóveis</div>
+<h1 class="disp"><span>Conduza.</span><span>Devolva.</span><span class="o">Prolongue.</span></h1>
+<p class="lead">Escolha o carro, as datas e o preço fica logo à vista. Atendimento direto, sem letras pequenas.</p>
+<div class="search" role="search" aria-label="Pesquisar por datas">
+<div><label for="sd">Levantamento</label><input id="sd" type="date"></div>
+<div><label for="ed">Entrega</label><input id="ed" type="date"></div>
+<div class="go"><a class="btn" href="#frota" id="seebtn">Ver disponíveis</a></div></div>
 </div></div>
 
-<section id="frota"><div class="wrap">
-<div class="eyebrow">A nossa frota</div><h2>Disponibilidade em tempo real</h2>
+<section id="frota" class="light"><div class="wrap">
+<div class="fhead"><div><div class="kicker" style="color:#000">A frota</div><h2 class="disp">Disponibilidade<br>em tempo real</h2></div><p class="info" id="finfo">Escolha as datas acima para ver só os carros livres e o total estimado.</p></div>
 <div class="grid" id="fleet"><div class="empty">A carregar a frota…</div></div>
 </div></section>
 
 <section id="como"><div class="wrap">
-<div class="eyebrow">Como funciona</div><h2>Três passos</h2>
+<div class="kicker">Como funciona</div><h2 class="disp">Três passos</h2>
 <div class="steps">
-<div><b>1. Escolha</b><p>Veja os carros disponíveis e envie as datas pretendidas.</p></div>
-<div><b>2. Confirmamos</b><p>Contactamos por telefone ou WhatsApp para fechar valores, caução e hora de entrega.</p></div>
-<div><b>3. Conduza</b><p>Levanta o carro e, se precisar de mais dias, prolongamos o aluguer sem burocracia.</p></div>
+<div><b>01</b><h3 class="disp" style="font-size:22px">Escolha</h3><p>Veja os carros livres nas suas datas e envie o pedido.</p></div>
+<div><b>02</b><h3 class="disp" style="font-size:22px">Confirmamos</h3><p>Falamos consigo para fechar valores, caução e hora de entrega.</p></div>
+<div><b>03</b><h3 class="disp" style="font-size:22px">Conduza</h3><p>Precisa de mais dias? Prolonga o aluguer num link, sem burocracia.</p></div>
 </div></div></section>
 
-<section id="condicoes"><div class="wrap two">
-<div><div class="eyebrow">Condições</div><h2>Tudo à vista</h2></div>
-<ul class="plain">
-<li>O valor total é o número de dias vezes a diária do carro.</li>
-<li>É pedida uma caução no levantamento, devolvida na entrega do carro nas condições acordadas.</li>
-<li>Pode prolongar o aluguer: avisamos antes do fim para combinar a renovação.</li>
-<li>Os valores e a caução de cada carro são confirmados por nós antes de fechar a reserva.</li>
-</ul></div></section>
+<section id="vantagens" class="light"><div class="wrap">
+<div class="kicker" style="color:#000">Vantagens</div><h2 class="disp">Tudo à vista</h2>
+<div class="perks">
+<div><b>Preço por dia</b><p>Total = dias × diária. Quanto mais dias, melhor o preço, quando o carro tem escalões.</p></div>
+<div><b>Prolongue online</b><p>Recebe um link pessoal para pedir mais dias e ver logo quanto custa.</p></div>
+<div><b>Aviso antes do fim</b><p>Lembramos o fim do aluguer um dia antes, para não ser apanhado de surpresa.</p></div>
+<div><b>Caução clara</b><p>Combinada à partida e devolvida na entrega do carro nas condições acordadas.</p></div>
+</div></div></section>
 
 <section id="reservar"><div class="wrap two">
-<div><div class="eyebrow">Reservar</div><h2>Peça a sua reserva</h2>
-<p class="lead">Preencha o formulário e respondemos o mais depressa possível. Este pedido não é uma reserva confirmada até falarmos consigo.</p>
-<div id="contact"></div></div>
+<div><div class="kicker">Contacto</div><h2 class="disp">Peça a<br>sua reserva</h2>
+<p style="color:#c9c9c4;max-width:40ch">Preencha o formulário e respondemos o mais depressa possível. O pedido só fica confirmado depois de falarmos consigo.</p>
+<div class="contact" id="contact"></div></div>
 <form id="f" novalidate>
-<div class="full"><label for="fn">Nome</label><input id="fn" autocomplete="name" required></div>
-<div class="full"><label for="fp">Telemóvel</label><input id="fp" type="tel" autocomplete="tel" required></div>
-<div class="full"><label for="fc">Carro</label><select id="fc"><option value="">Qualquer / a combinar</option></select></div>
-<div><label for="fs">Levantamento</label><input id="fs" type="date"></div>
-<div><label for="fe">Entrega</label><input id="fe" type="date"></div>
-<div class="full"><label for="fm">Mensagem (opcional)</label><textarea id="fm" rows="3"></textarea></div>
+<div class="full"><label class="l" for="fn">Nome</label><input class="i" id="fn" autocomplete="name"></div>
+<div><label class="l" for="fp">Telemóvel</label><input class="i" id="fp" type="tel" autocomplete="tel"></div>
+<div><label class="l" for="fe2">Email (opcional)</label><input class="i" id="fe2" type="email" autocomplete="email"></div>
+<div class="full"><label class="l" for="fc">Carro</label><select class="i" id="fc"><option value="">Qualquer / a combinar</option></select></div>
+<div><label class="l" for="fs">Levantamento</label><input class="i" id="fs" type="date"></div>
+<div><label class="l" for="fe">Entrega</label><input class="i" id="fe" type="date"></div>
+<div class="full"><label class="l" for="fm">Mensagem (opcional)</label><textarea class="i" id="fm" rows="2"></textarea></div>
 <input class="hp" id="fw" tabindex="-1" autocomplete="off" aria-hidden="true">
-<div class="full"><button class="btn" type="submit">Enviar pedido</button><div id="fmsg" class="msg" role="status" hidden></div></div>
-</form>
-</div></section>
+<div class="full" style="padding:18px 18px 20px"><button class="btn" type="submit">Enviar pedido</button><div id="fmsg" class="msg" role="status" hidden></div></div>
+</form></div></section>
 </main>
 <footer><div class="wrap"><span id="foot">© <span id="yr"></span></span><a href="/admin" style="color:var(--mute)">Área reservada</a></div></footer>
 
+<dialog id="dlg" aria-label="Detalhes do carro"><button class="dx" id="dx" aria-label="Fechar">✕</button><div id="dbody"></div></dialog>
+
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fd=s=>s.split('-').reverse().join('/');
-const eur=n=>(+n).toLocaleString('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const fd=s=>s.split('-').reverse().join('/'),eur=n=>(+n).toLocaleString('pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+const diff=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
+const rate=(c,n)=>n>=30&&c.daily30?c.daily30:n>=7&&c.daily7?c.daily7:c.daily;
+const TODAY=new Date().toISOString().slice(0,10);
 $('#yr').textContent=new Date().getFullYear();
-$('#fs').min=$('#fe').min=new Date().toISOString().slice(0,10);
-const sil='<svg viewBox="0 0 200 80" fill="none" stroke="#c8a96a" stroke-width="2" stroke-linejoin="round"><path d="M10 58l12-24c3-6 8-9 15-9h74c8 0 14 3 19 9l14 14 28 4c4 1 6 4 6 8v6H10z"/><circle cx="52" cy="60" r="11" fill="#0f1013"/><circle cx="148" cy="60" r="11" fill="#0f1013"/></svg>';
+['sd','ed','fs','fe'].forEach(i=>$('#'+i).min=TODAY);
+const sil='<svg viewBox="0 0 200 80" fill="none" stroke="#000" stroke-width="2.5" stroke-linejoin="round"><path d="M10 58l12-24c3-6 8-9 15-9h74c8 0 14 3 19 9l14 14 28 4c4 1 6 4 6 8v6H10z"/><circle cx="52" cy="60" r="11" fill="#e6e6e2"/><circle cx="148" cy="60" r="11" fill="#e6e6e2"/></svg>';
+let CARS=[];
 fetch('/api/public/config').then(r=>r.json()).then(c=>{
- if(c.name){document.title=c.name;$('#brand').textContent=c.name;$('#foot').textContent='© '+new Date().getFullYear()+' '+c.name}
+ if(c.name){document.title=c.name;$('#brand').innerHTML=esc(c.name)+'<i></i>';$('#foot').textContent='© '+new Date().getFullYear()+' '+c.name}
  if(c.city)$('#city').textContent='Aluguer de automóveis · '+c.city;
- let h='';if(c.phone)h+=`<p>Telefone: <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></p>`;
- if(c.whatsapp){$('#wa').href='https://wa.me/'+c.whatsapp;$('#wa').hidden=false;h+=`<p>WhatsApp: <a href="https://wa.me/${c.whatsapp}">abrir conversa</a></p>`}
+ let h='';if(c.phone)h+=`<p>Telefone <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></p>`;
+ if(c.whatsapp)h+=`<p>WhatsApp <a href="https://wa.me/${c.whatsapp}">abrir conversa</a></p>`;
+ if(c.email)h+=`<p>Email <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>`;if(c.address)h+=`<p>${esc(c.address)}</p>`;
  $('#contact').innerHTML=h}).catch(()=>{});
-fetch('/api/public/fleet').then(r=>r.json()).then(({cars})=>{
- $('#fleet').innerHTML=cars.length?cars.map(c=>`<article class="car"><div class="pic">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.model)}" loading="lazy">`:sil}</div>
- <div class="body"><small>${esc(c.category||'Automóvel')}</small><h3>${esc(c.model)}</h3>
- <div class="price"><div>${c.daily?`<b>${eur(c.daily)}</b> <span>/ dia</span>`:'<span>Preço sob consulta</span>'}</div>
- <span class="pill ${c.available?'ok':'no'}">${c.available?'Disponível':'Livre a '+fd(c.availableFrom)}</span></div>
- <a class="btn line" href="#reservar" data-car="${esc(c.id)}">Reservar este carro</a></div></article>`).join(''):'<div class="empty">A frota será publicada em breve. Contacte-nos para saber o que temos disponível.</div>';
- $('#fc').insertAdjacentHTML('beforeend',cars.map(c=>`<option value="${esc(c.id)}">${esc(c.model)}</option>`).join(''));
- document.querySelectorAll('[data-car]').forEach(a=>a.addEventListener('click',()=>$('#fc').value=a.dataset.car));
-}).catch(()=>{$('#fleet').innerHTML='<div class="empty">Não foi possível carregar a frota. Tente novamente.</div>'});
+
+const free=(c,s,e)=>!c.busy.some(b=>b.start<e&&b.end>s);
+function range(){const s=$('#sd').value,e=$('#ed').value;return s&&e&&e>s?{s,e,n:diff(s,e)}:null}
+function draw(){const R=range();let list=CARS;
+ if(R){list=CARS.filter(c=>free(c,R.s,R.e));$('#finfo').textContent=`${list.length} de ${CARS.length} carros livres de ${fd(R.s)} a ${fd(R.e)} (${R.n} ${R.n===1?'dia':'dias'}).`}
+ else $('#finfo').textContent='Escolha as datas acima para ver só os carros livres e o total estimado.';
+ $('#fleet').innerHTML=list.length?list.map(c=>{const p=c.photos[0],sp=[c.year,c.seats&&c.seats+' lugares',c.trans,c.fuel].filter(Boolean);
+  const r=R?rate(c,R.n):c.daily;
+  return`<article class="car" tabindex="0" role="button" data-id="${esc(c.id)}" aria-label="Ver ${esc(c.model)}"><div class="pic">${p?`<img src="/photo/${esc(p)}" alt="${esc(c.model)}" loading="lazy">`:sil}
+  <span class="tag ${c.available?'ok':'no'}">${c.available?'Disponível':'Livre a '+fd(c.availableFrom)}</span></div>
+  <div class="cbody"><small>${esc(c.category||'Automóvel')}</small><h3 class="disp">${esc(c.model)}</h3><div class="specs">${sp.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+  <div class="cprice"><div>${r?`<b>${eur(r)}</b> <span>/ dia</span>`:'<span>Preço sob consulta</span>'}</div>${R&&r?`<div class="est">Total estimado<b>${eur(r*R.n)}</b></div>`:''}</div></div></article>`}).join(''):'<div class="empty">Nenhum carro livre nessas datas. Experimente outras datas ou contacte-nos.</div>';
+ const sel=$('#fc'),cur=sel.value;sel.innerHTML='<option value="">Qualquer / a combinar</option>'+CARS.map(c=>`<option value="${esc(c.id)}">${esc(c.model)}</option>`).join('');sel.value=cur}
+fetch('/api/public/fleet').then(r=>r.json()).then(d=>{CARS=d.cars;draw()}).catch(()=>{$('#fleet').innerHTML='<div class="empty">Não foi possível carregar a frota. Tente novamente.</div>'});
+['sd','ed'].forEach(i=>$('#'+i).addEventListener('change',()=>{if($('#sd').value&&(!$('#ed').value||$('#ed').value<=$('#sd').value))$('#ed').value=new Date(new Date($('#sd').value).getTime()+864e5).toISOString().slice(0,10);draw();$('#fs').value=$('#sd').value;$('#fe').value=$('#ed').value}));
+
+function openCar(id){const c=CARS.find(x=>x.id===id);if(!c)return;const R=range();
+ const ph=c.photos;let cur=0;
+ const spec=[['Categoria',c.category],['Ano',c.year],['Lugares',c.seats],['Caixa',c.trans],['Combustível',c.fuel]].filter(x=>x[1]);
+ $('#dbody').innerHTML=`<div class="dgrid"><div class="gal"><div class="main" id="gm">${ph[0]?`<img src="/photo/${esc(ph[0])}" alt="${esc(c.model)}">`:sil}</div>
+ ${ph.length>1?`<div class="thumbs">${ph.map((p,i)=>`<button data-i="${i}" class="${i?'':'on'}" aria-label="Foto ${i+1}"><img src="/photo/${esc(p)}" alt=""></button>`).join('')}</div>`:''}</div>
+ <div class="dinfo"><span class="tag ${c.available?'ok':'no'}" style="position:static;display:inline-block">${c.available?'Disponível':'Livre a '+fd(c.availableFrom)}</span><h3 class="disp">${esc(c.model)}</h3>
+ <table>${spec.map(s=>`<tr><td>${s[0]}</td><td>${esc(s[1])}</td></tr>`).join('')}
+ <tr><td>1 a 6 dias</td><td>${c.daily?eur(c.daily)+' / dia':'sob consulta'}</td></tr>${c.daily7?`<tr><td>7 a 29 dias</td><td>${eur(c.daily7)} / dia</td></tr>`:''}${c.daily30?`<tr><td>30 dias ou mais</td><td>${eur(c.daily30)} / dia</td></tr>`:''}
+ ${R&&rate(c,R.n)?`<tr><td>${R.n} dias (${fd(R.s)} a ${fd(R.e)})</td><td>${eur(rate(c,R.n)*R.n)}</td></tr>`:''}</table>
+ <a class="btn" href="#reservar" data-pick="${esc(c.id)}">Reservar este carro</a></div></div>`;
+ $('#dlg').showModal();
+ $('#dbody').querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;$('#gm').innerHTML=`<img src="/photo/${esc(ph[cur])}" alt="">`;$('#dbody').querySelectorAll('.thumbs button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#dbody').querySelector('[data-pick]').onclick=()=>{$('#fc').value=c.id;$('#dlg').close()}}
+$('#fleet').addEventListener('click',e=>{const a=e.target.closest('.car');if(a)openCar(a.dataset.id)});
+$('#fleet').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('car')){e.preventDefault();openCar(e.target.dataset.id)}});
+$('#dx').onclick=()=>$('#dlg').close();$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const m=$('#fmsg');m.hidden=false;m.textContent='A enviar…';
- try{const r=await fetch('/api/public/inquiry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('#fn').value,phone:$('#fp').value,car:$('#fc').value,start:$('#fs').value,end:$('#fe').value,message:$('#fm').value,website:$('#fw').value})});
+ try{const r=await fetch('/api/public/inquiry',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('#fn').value,phone:$('#fp').value,email:$('#fe2').value,car:$('#fc').value,start:$('#fs').value,end:$('#fe').value,message:$('#fm').value,website:$('#fw').value})});
   const j=await r.json();if(!r.ok)throw new Error(j.error||'Erro');
   m.textContent='Pedido enviado. Entraremos em contacto consigo em breve.';$('#f').reset()}
  catch(err){m.textContent=err.message||'Não foi possível enviar. Tente novamente ou ligue-nos.'}});

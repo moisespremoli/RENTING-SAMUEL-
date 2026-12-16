@@ -1,69 +1,82 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Gestão de alugueres</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>
-/* Layout: barra lateral escura + área de trabalho em papel; resumo em cima, detalhe em baixo */
-:root{--ink:#14151a;--ink2:#1d1e25;--paper:#f6f2ea;--card:#fff;--line:#e4ddd0;--text:#1b1c20;--mute:#6d6a62;--gold:#9a6b12;--goldbg:#f3e8cf;
---ok:#1f7a4d;--okbg:#e2f2e9;--warn:#9a5b00;--warnbg:#fdf0d5;--crit:#b3261e;--critbg:#fbe4e1;
---display:"Cormorant Garamond",Georgia,serif;--body:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+/* Layout: barra lateral preta + área clara; resumo em cima, detalhe em baixo; amarelo de sinalização só em ações e destaques */
+:root{--black:#0a0a0a;--ink:#161616;--paper:#f1f1ef;--card:#fff;--line:#e0e0dc;--text:#111;--mute:#66665f;--sig:#ffc400;--sigd:#8a6a00;
+--ok:#16794a;--okbg:#e0f3e9;--warn:#8f5200;--warnbg:#fff0d0;--crit:#b3261e;--critbg:#fbe3e0;
+--font:Archivo,"Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{font-variant-numeric:lining-nums;margin:0;background:var(--paper);color:var(--text);font:400 15px/1.5 var(--body)}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-aside{background:var(--ink);color:#e9e4d8;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
-.brand{font:600 24px var(--display);padding:0 10px 18px;letter-spacing:.03em}.brand i{color:#c8a96a;font-style:normal}
-aside button.nav{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:#b9b3a4;text-align:left;padding:11px 12px;border-radius:6px;font:inherit;cursor:pointer}
-aside button.nav:hover{background:var(--ink2);color:#fff}
-aside button.nav.on{background:var(--ink2);color:#fff;box-shadow:inset 3px 0 #c8a96a}
-.badge{background:#c8a96a;color:#17130a;border-radius:99px;font-size:12px;font-weight:700;padding:0 8px}
-aside .foot{margin-top:auto;font-size:13px;color:#8d8878;padding:0 10px}aside .foot a{color:#c8a96a}
-main{padding:28px 32px 60px;max-width:1180px;width:100%}
+body{margin:0;background:var(--paper);color:var(--text);font:400 15px/1.5 var(--font);font-variant-numeric:lining-nums tabular-nums}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--black);color:#e8e8e4;padding:22px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.brand{font-stretch:125%;font-weight:900;font-size:15px;text-transform:uppercase;padding:0 12px 22px;white-space:nowrap}.brand i{display:inline-block;width:9px;height:9px;background:var(--sig);margin-left:6px}
+aside button.nav{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:#a9a9a3;text-align:left;padding:11px 12px;font:600 13px var(--font);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+aside button.nav:hover{background:var(--ink);color:#fff}aside button.nav.on{background:var(--ink);color:#fff;box-shadow:inset 3px 0 var(--sig)}
+.badge{background:var(--sig);color:#000;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px}
+aside .foot{margin-top:auto;font-size:13px;color:#8a8a84;padding:18px 12px 0}aside .foot a{color:var(--sig)}
+main{padding:28px 34px 70px;max-width:1240px;width:100%}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-h1{font:600 36px var(--display);margin:0}h2{font:600 22px var(--display);margin:0 0 12px}
+h1{font-stretch:118%;font-weight:800;text-transform:uppercase;font-size:32px;line-height:1;margin:0;letter-spacing:-.01em}
+h2{font-stretch:112%;font-weight:800;text-transform:uppercase;font-size:15px;letter-spacing:.04em;margin:0 0 14px}
 .sync{font-size:13px;color:var(--mute)}.sync.bad{color:var(--crit);font-weight:700}
-button,.b{font:inherit;cursor:pointer}
-.b{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:6px;padding:9px 16px;font-weight:700;font-size:14px;text-decoration:none;display:inline-block}
-.b:hover{background:#2b2d36}.b.sec{background:#fff;color:var(--text);border-color:#cfc7b6}.b.sec:hover{background:#f3eee3}
-.b.gold{background:var(--gold);border-color:var(--gold)}.b.sm{padding:5px 11px;font-size:13px}.b.red{background:#fff;color:var(--crit);border-color:#e3b9b5}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.kpi span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
-.kpi b{display:block;font:700 30px/1.3 var(--body);font-variant-numeric:tabular-nums}.kpi.crit b{color:var(--crit)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
-.alerts{display:grid;gap:8px;margin-bottom:18px}
-.al{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:8px;border-left:4px solid;font-weight:500}
-.al.w{background:var(--warnbg);border-color:#e0a84f;color:var(--warn)}.al.d{background:var(--critbg);border-color:var(--crit);color:var(--crit)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:left;font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line)}
-td b{white-space:nowrap}td{padding:11px 10px;border-bottom:1px solid #eee8db;vertical-align:middle}
-tr:last-child td{border-bottom:0}td.n,th.n{text-align:right}
+button,.b{font-family:var(--font);cursor:pointer}
+.b{background:var(--black);color:#fff;border:1px solid var(--black);padding:10px 16px;font-weight:700;font-size:13px;letter-spacing:.04em;text-decoration:none;display:inline-block}
+.b:hover{background:#2a2a2a}.b.sec{background:#fff;color:var(--text);border-color:#c9c9c3}.b.sec:hover{background:#ececE8}
+.b.sig{background:var(--sig);border-color:var(--sig);color:#000}.b.sig:hover{background:#ffd43d}.b.sm{padding:5px 11px;font-size:12px}.b.red{background:#fff;color:var(--crit);border-color:#e3b4af}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:22px;background:var(--line);border:2px solid var(--line)}
+.kpi{background:var(--card);padding:16px 20px}.kpi span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--mute)}
+.kpi b{display:block;font-size:30px;font-stretch:112%;font-weight:800;letter-spacing:-.02em}.kpi.crit b{color:var(--crit)}
+.card{background:var(--card);border:1px solid var(--line);padding:18px 20px;margin-bottom:18px}
+.alerts{display:grid;gap:6px;margin-bottom:18px}
+.al{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:11px 14px;border-left:5px solid;font-weight:600}
+.al.w{background:var(--warnbg);border-color:#e09a1a;color:var(--warn)}.al.d{background:var(--critbg);border-color:var(--crit);color:var(--crit)}
+table{width:100%;border-collapse:collapse}th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:left;font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid #ececE8;vertical-align:middle}tr:last-child td{border-bottom:0}td.n,th.n{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:#faf9f3}
 .scroll{overflow-x:auto}
-.pill{display:inline-flex;gap:5px;align-items:center;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
-.pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.d{background:var(--critbg);color:var(--crit)}.pill.x{background:#eceae4;color:var(--mute)}
+.pill{display:inline-block;padding:2px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}.pill.d{background:var(--critbg);color:var(--crit)}.pill.x{background:#e7e7e3;color:var(--mute)}.pill.s{background:var(--sig);color:#000}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .two{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
 .mut{color:var(--mute)}small{color:var(--mute)}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 14px}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-dialog{border:0;border-radius:12px;padding:0;width:min(520px,94vw);box-shadow:0 20px 60px #0006}
-dialog::backdrop{background:#14151a99}
-dialog form{padding:22px}dialog h2{margin-bottom:14px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.fields .full{grid-column:1/-1}
-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;display:block}
-input,select,textarea{width:100%;margin:5px 0 12px;padding:10px 11px;border:1px solid #cfc7b6;border-radius:6px;font:inherit;background:#fff;color:var(--text)}
+.tabs{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;align-items:center}.tabs button{border:1px solid var(--line);background:#fff;padding:6px 14px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}.tabs button.on{background:var(--black);color:#fff;border-color:var(--black)}
+.tabs input{width:240px;margin:0 0 0 auto}
+dialog{border:0;padding:0;width:min(560px,95vw);max-height:92vh;overflow:auto;box-shadow:0 24px 70px #0008}dialog.wide{width:min(820px,95vw)}
+dialog::backdrop{background:#000a}dialog form,dialog .dbody{padding:24px}dialog h2{font-size:20px;margin-bottom:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}.fields .full{grid-column:1/-1}
+label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700;display:block}
+input,select,textarea{width:100%;margin:5px 0 12px;padding:10px 11px;border:1px solid #c9c9c3;font:inherit;background:#fff;color:var(--text);border-radius:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--sig);border-color:#000}
 input[type=checkbox]{width:auto;margin:0 8px 0 0}.chk{display:flex;align-items:center;margin:6px 0 12px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--text);font-weight:500}
-.dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
-#login{min-height:100vh;display:grid;place-items:center;background:var(--ink);padding:20px}
-#login form{background:#fff;border-radius:12px;padding:30px;width:min(380px,100%)}
-#login h1{margin-bottom:6px}
+.hint{background:#fff8dc;border-left:4px solid var(--sig);padding:10px 14px;margin:2px 0 12px;font-size:14px}
+.dfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+#login{min-height:100vh;display:grid;place-items:center;background:var(--black);padding:20px}
+#login form{background:#fff;padding:32px;width:min(390px,100%)}#login h1{margin-bottom:8px}
 .chart{position:relative}.chart svg{width:100%;height:auto;display:block}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;transform:translate(-50%,-110%);white-space:nowrap}
+.tip{position:absolute;pointer-events:none;background:#000;color:#fff;font-size:13px;padding:6px 10px;transform:translate(-50%,-110%);white-space:nowrap}
 details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:8px}
 .empty{color:var(--mute);padding:18px 4px}
-@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}.brand,aside .foot{display:none}aside button.nav{white-space:nowrap}main{padding:18px 14px 50px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.fields{grid-template-columns:1fr}}
-@media print{aside,.top .b,.noprint{display:none!important}.app{display:block}body{background:#fff}.card{border:0}}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.cc{background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}
+.cc .ph{aspect-ratio:16/10;background:#e6e6e2;display:grid;place-items:center;overflow:hidden;position:relative;color:var(--mute);font-size:13px}.cc .ph img{width:100%;height:100%;object-fit:cover}
+.cc .ph .pill{position:absolute;left:0;top:12px}.cc .cb{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}.cc h3{margin:0;font-size:17px;font-stretch:108%;font-weight:800}
+.phs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.phs .t{position:relative;width:92px;height:68px;background:#ddd}.phs img{width:100%;height:100%;object-fit:cover}
+.phs .t button{position:absolute;top:2px;right:2px;background:#000c;color:#fff;border:0;width:22px;height:22px;font-size:13px}
+.phs .t .cv{position:absolute;left:0;bottom:0;background:var(--sig);font-size:10px;font-weight:800;padding:0 6px}
+.phs label.add{width:92px;height:68px;border:2px dashed #b5b5ae;display:grid;place-items:center;text-align:center;font-size:11px;margin:0;cursor:pointer;color:var(--mute)}
+.phs input[type=file]{display:none}
+.tl{overflow-x:auto}.tl-in{min-width:900px}.tl-h,.tl-r{display:flex;border-bottom:1px solid #ececE8}.tl-l{width:150px;flex:none;padding:8px 10px;font-weight:700;font-size:13px}.tl-l small{display:block;font-weight:400}
+.tl-t{position:relative;flex:1;min-height:42px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/var(--n) - 1px),#ececE8 calc(100%/var(--n) - 1px),#ececE8 calc(100%/var(--n)))}
+.tl-h .tl-t{min-height:30px;display:grid;grid-template-columns:repeat(var(--n),1fr);background:none}.tl-h span{font-size:10px;text-align:center;color:var(--mute);padding-top:7px}.tl-h span.we{background:#ececE8}.tl-h span.td{background:var(--sig);color:#000;font-weight:800}
+.bar{position:absolute;top:6px;height:30px;background:var(--black);color:#fff;font-size:12px;font-weight:600;padding:6px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:0;text-align:left}
+.bar.w{background:#e09a1a;color:#000}.bar.d{background:var(--crit)}.bar.r{background:#fff;color:#000;box-shadow:inset 0 0 0 2px var(--black)}.bar.x{background:#bdbdb7;color:#000}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--sig);z-index:1}
+@media(max-width:960px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.brand,aside .foot{display:none}aside button.nav{white-space:nowrap}main{padding:18px 14px 50px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.tabs input{width:100%;margin:6px 0 0}}
+@media print{aside,.top .b,.noprint,.top>div{display:none!important}.app{display:block}body{background:#fff}.card{border:0}}
 </style></head><body>
 
 <div id="login" hidden><form id="lf"><h1>Gestão de alugueres</h1><p class="mut">Área reservada. Introduza a palavra-passe.</p>
@@ -71,22 +84,26 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin-top:8px}
 <div id="lerr" style="color:var(--crit);min-height:20px"></div><button class="b" style="width:100%">Entrar</button></form></div>
 
 <div class="app" id="app" hidden>
-<aside><div class="brand">Rent<i>·</i>a·Car</div>
-<button class="nav" data-v="painel">Painel</button><button class="nav" data-v="alugueres">Alugueres</button>
-<button class="nav" data-v="frota">Frota</button><button class="nav" data-v="pedidos">Pedidos <span class="badge" id="nl" hidden>0</span></button>
-<button class="nav" data-v="relatorio">Relatórios</button>
+<aside><div class="brand" id="abrand">Rent<i></i></div>
+<button class="nav" data-v="painel">Painel</button><button class="nav" data-v="calendario">Calendário</button><button class="nav" data-v="alugueres">Alugueres</button>
+<button class="nav" data-v="frota">Frota</button><button class="nav" data-v="clientes">Clientes</button>
+<button class="nav" data-v="pedidos">Pedidos <span class="badge" id="nl" hidden>0</span></button>
+<button class="nav" data-v="despesas">Despesas</button><button class="nav" data-v="relatorio">Relatórios</button><button class="nav" data-v="definicoes">Definições</button>
 <div class="foot"><a href="/" target="_blank">Ver site público</a><br><a href="#" id="out">Sair</a></div></aside>
-<main><div class="top"><h1 id="title"></h1><div style="display:flex;gap:10px;align-items:center"><span class="sync" id="sync"></span><button class="b sec" id="notifbtn" hidden>Ativar avisos</button><button class="b gold" id="newrent">+ Novo aluguer</button></div></div><div id="view"></div></main>
+<main><div class="top"><h1 id="title"></h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sync" id="sync"></span><button class="b sec" id="notifbtn" hidden>Avisos no browser</button><button class="b sig" id="newrent">+ Novo aluguer</button></div></div><div id="view"></div></main>
 </div>
 
-<dialog id="dlg"><form method="dialog" id="df"><h2 id="dt"></h2><div class="fields" id="dfields"></div><div class="dfoot"><button type="button" class="b sec" id="dcancel">Cancelar</button><button class="b" id="dok">Guardar</button></div></form></dialog>
+<dialog id="dlg"><form method="dialog" id="df"><h2 id="dt"></h2><div class="fields" id="dfields"></div><div class="dfoot"><button type="button" class="b sec" id="dcancel">Cancelar</button><button class="b sig" id="dok">Guardar</button></div></form></dialog>
+<dialog id="dlg2" class="wide"><div class="dbody" id="d2"></div></dialog>
 <div class="tip" id="tip" hidden></div>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const K='alugueres_v2';
-let S=JSON.parse(localStorage.getItem(K)||'{"cars":[],"rents":[],"leads":[]}');S.leads=S.leads||[];
+const K='alugueres_v3';
+let S=JSON.parse(localStorage.getItem(K)||'null')||{cars:[],rents:[],leads:[],expenses:[],settings:{}};
+const norm=()=>{['cars','rents','leads','expenses'].forEach(k=>S[k]=S[k]||[]);S.settings=S.settings||{}};norm();
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const tok=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,14);
 const today=()=>new Date().toISOString().slice(0,10);
 const D=s=>new Date(s+'T00:00:00'),diff=(a,b)=>Math.round((D(b)-D(a))/864e5);
 const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
@@ -94,14 +111,26 @@ const fd=s=>s?s.split('-').reverse().join('/'):'';
 const eur=n=>(+n||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const car=id=>S.cars.find(c=>c.id===id),rent=id=>S.rents.find(r=>r.id===id);
-const days=r=>Math.max(1,diff(r.start,r.end)),total=r=>days(r)*r.daily,activeR=r=>!r.closed;
-const busy=id=>S.rents.some(r=>activeR(r)&&r.car===id&&r.start<=today());
 const label=c=>c?`${c.plate} · ${c.model||''}`:'?';
+/* valores */
+const baseDays=r=>Math.max(1,diff(r.start,r.baseEnd||r.end));
+const extDays=e=>Math.max(1,diff(e.from,e.to));
+const total=r=>baseDays(r)*r.daily+(r.ext||[]).reduce((a,e)=>a+extDays(e)*e.daily+(+e.fee||0),0);
+const days=r=>baseDays(r)+(r.ext||[]).reduce((a,e)=>a+extDays(e),0);
+const paid=r=>(r.pays||[]).reduce((a,p)=>a+(+p.amount||0),0);
+const owed=r=>total(r)-paid(r);
+const rate=(c,n)=>c?(n>=30&&c.daily30?c.daily30:n>=7&&c.daily7?c.daily7:c.daily||0):0;
+const activeR=r=>!r.closed;
+const busy=id=>S.rents.some(r=>activeR(r)&&r.car===id&&r.start<=today()&&r.end>=today());
+const overlap=(id,s,e,skip)=>S.rents.find(r=>r.id!==skip&&activeR(r)&&r.car===id&&r.start<e&&r.end>s);
+const SET=()=>S.settings;
+const wa=(phone,text)=>{let d=String(phone||'').replace(/\D/g,'');if(d.length===9)d='351'+d;return`https://wa.me/${d}?text=${encodeURIComponent(text)}`};
+const clientLink=r=>{if(!r.token){r.token=tok();save()}return location.origin+'/r/'+r.token};
 
-/* ---------- sincronização com o servidor ---------- */
+/* ---------- sincronização ---------- */
 let PW=localStorage.getItem('alug_pw')||'',synced={},pushing=Promise.resolve();
-const flat=()=>{const m={};['cars','rents','leads'].forEach(k=>S[k].forEach(x=>m[k+'/'+x.id]=JSON.stringify(x)));return m};
-async function api(m,u,b){const r=await fetch('/api/'+u,{method:m,headers:{'x-pass':PW,'content-type':'application/json'},body:b});
+const flat=()=>{const m={};['cars','rents','leads','expenses'].forEach(k=>S[k].forEach(x=>m[k+'/'+x.id]=JSON.stringify(x)));if(Object.keys(S.settings).length)m['settings/main']=JSON.stringify({...S.settings,id:'main'});return m};
+async function api(m,u,b,h){const r=await fetch('/api/'+u,{method:m,headers:{'x-pass':PW,'content-type':'application/json',...h},body:b});
  if(r.status===401){const e=new Error('401');e.auth=1;throw e}if(!r.ok)throw new Error(r.status);return r.json()}
 function setSync(ok){const s=$('#sync');s.className='sync'+(ok?'':' bad');s.textContent=ok?'Guardado':'Sem ligação: alterações só neste aparelho'}
 function save(){localStorage.setItem(K,JSON.stringify(S));
@@ -109,10 +138,11 @@ function save(){localStorage.setItem(K,JSON.stringify(S));
   for(const k in now)if(synced[k]!==now[k])await api('PUT',k,now[k]);
   for(const k in synced)if(!(k in now))await api('DELETE',k);
   synced=now;setSync(true)}catch(e){if(e.auth)return logout();setSync(false)}})}
-async function pull(first){try{const d=await api('GET','state');d.leads=d.leads||[];
-  if(!d.cars.length&&!d.rents.length&&(S.cars.length||S.rents.length)){synced={};save()}
-  else{S=d;localStorage.setItem(K,JSON.stringify(S));synced=flat()}
-  setSync(true);if(first||!$('#dlg').open)render();alertsNotify()}
+async function pull(first){try{const d=await api('GET','state');
+  const localHas=S.cars.length||S.rents.length;
+  if(!d.cars.length&&!d.rents.length&&localHas){synced={};save()}
+  else{S=d;norm();localStorage.setItem(K,JSON.stringify(S));synced=flat()}
+  setSync(true);if(first||!$('#dlg').open&&!$('#dlg2').open)render();alertsNotify()}
  catch(e){if(e.auth)return first?showLogin('Palavra-passe incorreta.'):logout();setSync(false);if(first)render()}}
 function showLogin(err){$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=err||''}
 function logout(){localStorage.removeItem('alug_pw');PW='';showLogin()}
@@ -124,106 +154,224 @@ $('#lf').onsubmit=async e=>{e.preventDefault();PW=$('#pw').value;
 /* ---------- avisos ---------- */
 function alerts(){const out=[];
  S.rents.filter(r=>activeR(r)&&r.start<=today()).forEach(r=>{const l=diff(today(),r.end),n=car(r.car)?.plate||'?';
-  if(l<0)out.push({c:'d',t:`${n} (${r.client}): devia ter sido entregue há ${-l} dia(s)`});
-  else if(l===0)out.push({c:'d',t:`${n} (${r.client}): o aluguer termina hoje`});
-  else if(l===1)out.push({c:'w',t:`${n} (${r.client}): o aluguer termina amanhã`})});
+  const base={id:r.id,w:true};
+  if(l<0)out.push({...base,c:'d',t:`${n} (${r.client}): devia ter sido entregue há ${-l} dia(s)`});
+  else if(l===0)out.push({...base,c:'d',t:`${n} (${r.client}): o aluguer termina hoje`});
+  else if(l===1)out.push({...base,c:'w',t:`${n} (${r.client}): o aluguer termina amanhã`})});
+ S.cars.forEach(c=>[['insuranceUntil','Seguro'],['inspectionUntil','Inspeção (IPO)'],['serviceDate','Revisão']].forEach(([f,lb])=>{if(!c[f])return;const l=diff(today(),c[f]);
+  if(l<0)out.push({c:'d',t:`${c.plate}: ${lb} expirou a ${fd(c[f])}`,car:c.id});else if(l<=14)out.push({c:l<=3?'d':'w',t:`${c.plate}: ${lb} em ${l} dia(s) (${fd(c[f])})`,car:c.id})}));
  return out}
 function alertsNotify(){if(!('Notification'in window)||Notification.permission!=='granted')return;
  const k='n_'+today(),seen=JSON.parse(localStorage.getItem(k)||'[]');
  alerts().forEach(a=>{if(!seen.includes(a.t)){seen.push(a.t);new Notification('Aluguer',{body:a.t})}});localStorage.setItem(k,JSON.stringify(seen))}
 if('Notification'in window&&Notification.permission==='default'){$('#notifbtn').hidden=false;$('#notifbtn').onclick=()=>Notification.requestPermission().then(()=>{$('#notifbtn').hidden=true;alertsNotify()})}
 
-/* ---------- janelas de formulário ---------- */
-function form(title,fields,ok,okLabel){
+/* ---------- janela de formulário ---------- */
+function form(title,fields,ok,okLabel,setup){
  $('#dt').textContent=title;$('#dok').textContent=okLabel||'Guardar';
- $('#dfields').innerHTML=fields.map(f=>{const id='f_'+f.id,v=f.value??'';
-  const w=f.full===false?'':' full';
-  if(f.type==='checkbox')return`<div class="${w.trim()||'full'}"><label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}>${f.label}</label></div>`;
-  if(f.type==='select')return`<div class="${w.trim()}"><label for="${id}">${f.label}</label><select id="${id}">${f.options.map(o=>`<option value="${esc(o[0])}" ${o[0]===v?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+ $('#dfields').innerHTML=fields.map(f=>{const id='f_'+f.id,v=f.value??'',w=f.h?'':'full';
+  if(f.type==='html')return`<div class="full">${f.html}</div>`;
+  if(f.type==='hint')return`<div class="full hint" id="${id}" ${f.value?'':'hidden'}>${f.value||''}</div>`;
+  if(f.type==='checkbox')return`<div class="full"><label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}>${f.label}</label></div>`;
+  if(f.type==='select')return`<div class="${w}"><label for="${id}">${f.label}</label><select id="${id}">${f.options.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
   if(f.type==='textarea')return`<div class="full"><label for="${id}">${f.label}</label><textarea id="${id}" rows="2">${esc(v)}</textarea></div>`;
-  return`<div class="${w.trim()}"><label for="${id}">${f.label}</label><input id="${id}" type="${f.type||'text'}" ${f.step?`step="${f.step}"`:''} value="${esc(v)}"></div>`}).join('');
- const dlg=$('#dlg');dlg.showModal();
- $('#dcancel').onclick=()=>dlg.close();
- $('#df').onsubmit=e=>{e.preventDefault();const o={};fields.forEach(f=>{const el=$('#f_'+f.id);o[f.id]=f.type==='checkbox'?el.checked:f.type==='number'?parseFloat(el.value.replace(',','.'))||0:el.value.trim()});
-  const err=ok(o);if(err)return alert(err);dlg.close();save();render()}}
+  return`<div class="${w}"><label for="${id}">${f.label}</label><input id="${id}" type="${f.type||'text'}" ${f.step?`step="${f.step}"`:''} ${f.list?`list="${f.list}"`:''} value="${esc(v)}"></div>`}).join('');
+ const dlg=$('#dlg');if(!dlg.open)dlg.showModal();
+ let cancel=null;
+ $('#dcancel').onclick=()=>{cancel&&cancel();dlg.close()};
+ dlg.oncancel=()=>cancel&&cancel();
+ $('#df').onsubmit=e=>{e.preventDefault();const o={};fields.forEach(f=>{if(f.type==='html'||f.type==='hint')return;const el=$('#f_'+f.id);o[f.id]=f.type==='checkbox'?el.checked:f.type==='number'?(el.value===''?0:parseFloat(el.value.replace(',','.'))||0):el.value.trim()});
+  const err=ok(o);if(err)return alert(err);dlg.close();save();render()};
+ if(setup)setup({onCancel:fn=>cancel=fn})}
+const hint=(id,t)=>{const el=$('#f_'+id);el.hidden=!t;el.innerHTML=t||''};
+const PAY=['Dinheiro','MB Way','Transferência','Cartão','Outro'].map(x=>[x,x]);
 
-function rentForm(pre={}){
+/* ---------- aluguer ---------- */
+function rentForm(pre={},editId){
  if(!S.cars.length)return alert('Primeiro adicione carros na Frota.');
- form('Novo aluguer',[
-  {id:'car',label:'Carro',type:'select',value:pre.car||S.cars[0].id,options:S.cars.map(c=>[c.id,label(c)+(busy(c.id)?' (alugado)':'')])},
-  {id:'client',label:'Cliente',value:pre.client||'',full:false},{id:'phone',label:'Telemóvel',type:'tel',value:pre.phone||'',full:false},
-  {id:'start',label:'Saída',type:'date',value:pre.start||today(),full:false},{id:'end',label:'Entrada',type:'date',value:pre.end||add(today(),1),full:false},
-  {id:'daily',label:'Diária (€)',type:'number',step:'0.01',value:car(pre.car||S.cars[0].id)?.daily||'',full:false},{id:'deposit',label:'Caução (€)',type:'number',step:'0.01',value:0,full:false},
-  {id:'paid',label:'Já pago (€)',type:'number',step:'0.01',value:0}
- ],o=>{if(!o.client||!o.start||!o.end||o.end<=o.start||!o.daily)return'Preencha cliente, datas válidas (entrada depois da saída) e diária.';
-  S.rents.push({id:uid(),car:o.car,client:o.client,phone:o.phone,start:o.start,end:o.end,daily:o.daily,deposit:o.deposit,paid:o.paid});
-  if(pre.leadId)S.leads=S.leads.filter(l=>l.id!==pre.leadId);view='alugueres'},'Registar aluguer')}
+ const e=editId?rent(editId):null,cid=e?.car||pre.car||S.cars[0].id;
+ const names=[...new Set(S.rents.map(r=>r.client))];
+ form(e?'Editar aluguer':'Novo aluguer',[
+  {id:'car',label:'Carro',type:'select',value:cid,options:S.cars.map(c=>[c.id,label(c)+(busy(c.id)?' (alugado agora)':'')])},
+  {id:'client',label:'Cliente',value:e?.client||pre.client||'',h:1,list:'cl'},{id:'phone',label:'Telemóvel',type:'tel',value:e?.phone||pre.phone||'',h:1},
+  {id:'email',label:'Email (para avisos ao cliente)',type:'email',value:e?.email||pre.email||'',h:1},{id:'nif',label:'NIF',value:e?.nif||'',h:1},
+  {id:'license',label:'Carta de condução (nº)',value:e?.license||'',h:1},{id:'kmOut',label:'Km à saída',type:'number',value:e?.kmOut||car(cid)?.km||'',h:1},
+  {id:'start',label:'Saída',type:'date',value:e?.start||pre.start||today(),h:1},{id:'end',label:'Entrada',type:'date',value:e?.baseEnd||pre.end||add(today(),1),h:1},
+  {id:'daily',label:'Diária (€)',type:'number',step:'0.01',value:e?.daily??'',h:1},{id:'deposit',label:'Caução (€)',type:'number',step:'0.01',value:e?.deposit??0,h:1},
+  {id:'paid',label:'Pago agora (€)',type:'number',step:'0.01',value:0,h:1,},{id:'method',label:'Forma de pagamento',type:'select',value:'Dinheiro',options:PAY,h:1},
+  {id:'q',type:'hint'},{id:'notes',label:'Notas',type:'textarea',value:e?.notes||''},
+  {type:'html',html:`<datalist id="cl">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
+ ],o=>{
+  if(!o.client||!o.start||!o.end||o.end<=o.start||!o.daily)return'Preencha cliente, datas válidas (entrada depois da saída) e diária.';
+  const clash=overlap(o.car,o.start,o.end,editId);
+  if(clash&&!confirm(`Atenção: este carro já tem um aluguer de ${clash.client} (${fd(clash.start)} a ${fd(clash.end)}) nestas datas. Guardar mesmo assim?`))return'Cancelado.';
+  const f={car:o.car,client:o.client,phone:o.phone,email:o.email,nif:o.nif,license:o.license,kmOut:o.kmOut,start:o.start,baseEnd:o.end,daily:o.daily,deposit:o.deposit,notes:o.notes};
+  if(e){Object.assign(e,f);e.end=(e.ext||[]).length?e.ext[e.ext.length-1].to:o.end}
+  else{S.rents.push({id:uid(),...f,end:o.end,ext:[],pays:o.paid>0?[{id:uid(),date:today(),amount:o.paid,method:o.method}]:[],token:tok(),created:new Date().toISOString()});view='alugueres'}
+  if(pre.leadId)S.leads=S.leads.filter(l=>l.id!==pre.leadId)},e?'Guardar':'Registar aluguer',
+ ()=>{
+  const g=i=>$('#f_'+i),quote=()=>{const c=car(g('car').value),n=diff(g('start').value,g('end').value);
+   if(n>0&&+g('daily').value)hint('q',`${n} ${n===1?'dia':'dias'} × ${eur(g('daily').value)} = <b>${eur(n*g('daily').value)}</b>`+(c&&rate(c,n)&&+g('daily').value!==rate(c,n)?` · tabela do carro: ${eur(rate(c,n))}/dia`:''));else hint('q','')};
+  const auto=()=>{const c=car(g('car').value),n=diff(g('start').value,g('end').value);if(c&&n>0&&!editId)g('daily').value=rate(c,n)||''; quote()};
+  ['car','start','end'].forEach(i=>g(i).addEventListener('change',auto));g('daily').addEventListener('input',quote);
+  if(!e&&!g('daily').value)auto();else quote();
+  g('client').addEventListener('change',()=>{const p=[...S.rents].reverse().find(r=>r.client===g('client').value);if(p&&!editId){if(!g('phone').value)g('phone').value=p.phone||'';if(!g('email').value)g('email').value=p.email||'';if(!g('nif').value)g('nif').value=p.nif||'';if(!g('license').value)g('license').value=p.license||''}})})}
 $('#newrent').onclick=()=>rentForm();
 
-function extend(id){const r=rent(id);
- form('Prolongar aluguer',[{id:'end',label:'Nova data de entrada (atual: '+fd(r.end)+')',type:'date',value:add(r.end,1)},{id:'paid',label:'Valor extra já pago agora (€)',type:'number',step:'0.01',value:0}],
- o=>{if(o.end<=r.end)return'A nova data tem de ser depois da atual.';const extra=diff(r.end,o.end)*r.daily;r.end=o.end;r.paid+=o.paid;alert('Prolongado. Valor acrescentado: '+eur(extra))},'Prolongar')}
-function pay(id){const r=rent(id);form('Registar pagamento',[{id:'v',label:'Valor recebido (€) · em falta: '+eur(total(r)-r.paid),type:'number',step:'0.01',value:Math.max(0,total(r)-r.paid)}],o=>{if(o.v<=0)return'Indique um valor.';r.paid+=o.v})}
-function fin(id){if(!confirm('Terminar este aluguer? O carro fica livre.'))return;const r=rent(id);r.closed=true;if(r.end>today())r.end=today();save();render()}
-function carForm(id){const c=id?car(id):{};
- form(id?'Editar carro':'Novo carro',[{id:'plate',label:'Matrícula',value:c.plate||'',full:false},{id:'model',label:'Marca / modelo',value:c.model||'',full:false},
-  {id:'category',label:'Categoria (ex: Citadino)',value:c.category||'',full:false},{id:'daily',label:'Diária pública (€)',type:'number',step:'0.01',value:c.daily||'',full:false},
-  {id:'img',label:'Link da fotografia (opcional)',value:c.img||''},{id:'publish',label:'Mostrar no site público',type:'checkbox',value:c.publish!==false&&(c.publish||!id)},
-  {id:'note',label:'Anotação interna (jante, revisão…)',type:'textarea',value:c.note||''}],
- o=>{if(!o.plate)return'Indique a matrícula.';o.plate=o.plate.toUpperCase();if(id)Object.assign(c,o);else S.cars.push({id:uid(),...o})},'Guardar')}
-function delCar(id){if(S.rents.some(r=>r.car===id))return alert('Este carro tem alugueres registados e não pode ser apagado. Pode escondê-lo do site público ao editar.');if(confirm('Apagar este carro?')){S.cars=S.cars.filter(c=>c.id!==id);save();render()}}
+function extend(id,preEnd,leadId){const r=rent(id),c=car(r.car);
+ form('Prolongar aluguer',[
+  {id:'end',label:'Nova data de entrada (atual: '+fd(r.end)+')',type:'date',value:preEnd||add(r.end,1),h:1},
+  {id:'daily',label:'Diária do prolongamento (€)',type:'number',step:'0.01',value:r.daily,h:1},
+  {id:'fee',label:'Taxa extra (+) ou desconto (−) em €',type:'number',step:'0.01',value:0,h:1},{id:'paid',label:'Pago agora (€)',type:'number',step:'0.01',value:0,h:1},
+  {id:'method',label:'Forma de pagamento',type:'select',value:'Dinheiro',options:PAY},
+  {id:'note',label:'Nota (opcional)',value:''},{id:'q',type:'hint'}
+ ],o=>{if(o.end<=r.end)return'A nova data tem de ser depois da atual.';if(!o.daily)return'Indique a diária.';
+  const clash=overlap(r.car,r.end,o.end,r.id);if(clash&&!confirm(`Atenção: este carro tem outro aluguer (${clash.client}, ${fd(clash.start)} a ${fd(clash.end)}) nesse período. Prolongar mesmo assim?`))return'Cancelado.';
+  r.ext=r.ext||[];r.ext.push({id:uid(),from:r.end,to:o.end,daily:o.daily,fee:o.fee,note:o.note,at:today()});r.end=o.end;
+  if(o.paid>0){r.pays=r.pays||[];r.pays.push({id:uid(),date:today(),amount:o.paid,method:o.method,note:'Prolongamento'})}
+  if(leadId)S.leads=S.leads.filter(l=>l.id!==leadId)},'Prolongar',
+ ()=>{const g=i=>$('#f_'+i),q=()=>{const n=diff(r.end,g('end').value);if(n>0){const sub=n*(+g('daily').value||0)+(+g('fee').value||0);
+   hint('q',`+${n} ${n===1?'dia':'dias'} × ${eur(g('daily').value)}${+g('fee').value?` ${+g('fee').value>0?'+':'−'} ${eur(Math.abs(g('fee').value))}`:''} = <b>${eur(sub)}</b> a acrescentar.<br>Novo total do aluguer: <b>${eur(total(r)+sub)}</b> · já pago ${eur(paid(r))}`)}else hint('q','')};
+  ['end','daily','fee'].forEach(i=>g(i).addEventListener('input',q));q()})}
+function payForm(id){const r=rent(id);form('Registar pagamento',[{id:'amount',label:'Valor recebido (€) · em falta: '+eur(owed(r)),type:'number',step:'0.01',value:Math.max(0,owed(r)),h:1},{id:'date',label:'Data',type:'date',value:today(),h:1},{id:'method',label:'Forma de pagamento',type:'select',value:'Dinheiro',options:PAY},{id:'note',label:'Nota',value:''}],
+ o=>{if(o.amount===0)return'Indique um valor.';r.pays=r.pays||[];r.pays.push({id:uid(),date:o.date,amount:o.amount,method:o.method,note:o.note})},'Registar')}
+function finForm(id){const r=rent(id),c=car(r.car);form('Terminar aluguer',[{id:'kmIn',label:'Km à entrada',type:'number',value:'',h:1},{id:'returned',label:'Data de entrega',type:'date',value:today(),h:1},
+  {id:'depositReturned',label:`Caução devolvida ao cliente (${eur(r.deposit)})`,type:'checkbox',value:true},{id:'damage',label:'Danos / observações à entrega',type:'textarea',value:''},
+  {id:'hint',type:'hint',value:owed(r)>0.005?`Atenção: ainda faltam <b>${eur(owed(r))}</b> por receber.`:''}],
+ o=>{r.closed=true;r.returned=o.returned;r.kmIn=o.kmIn||null;r.depositReturned=o.depositReturned;r.damage=o.damage;if(o.kmIn&&c)c.km=o.kmIn},'Terminar e libertar carro')}
+function delRent(id){if(!confirm('Apagar este aluguer definitivamente?'))return;S.rents=S.rents.filter(r=>r.id!==id);$('#dlg2').close();save();render()}
+function statusOf(r){const l=diff(today(),r.end);
+ if(r.closed)return['Terminado','x'];if(r.start>today())return['Reservado','s'];
+ if(l<0)return[`Atrasado ${-l}d`,'d'];if(l===0)return['Termina hoje','d'];if(l===1)return['Termina amanhã','w'];return[`${l} dias`,'ok']}
+
+function detail(id){const r=rent(id),c=car(r.car),[s,cl]=statusOf(r),l=diff(today(),r.end);
+ const when=l<0?`terminou a ${fd(r.end)}`:l===0?'termina hoje':l===1?'termina amanhã':`termina a ${fd(r.end)}`;
+ const msg=`Olá ${r.client}, o aluguer do ${c?.model||'carro'} ${when} (${fd(r.end)}). Se quiser prolongar, use este link: ${clientLink(r)}`;
+ $('#d2').innerHTML=`<div class="top" style="margin-bottom:12px"><h2 style="margin:0;font-size:22px">${esc(c?.plate)} · ${esc(c?.model)}</h2><span class="pill ${cl}">${s}</span></div>
+ <p style="margin:0 0 14px">${esc(r.client)}${r.phone?` · <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}${r.email?` · ${esc(r.email)}`:''}${r.nif?` · NIF ${esc(r.nif)}`:''}${r.license?` · Carta ${esc(r.license)}`:''}<br>
+ <b>${fd(r.start)} → ${fd(r.end)}</b> · ${days(r)} dias${r.kmOut?` · saída com ${r.kmOut} km`:''}${r.kmIn?` · entrada com ${r.kmIn} km`:''}</p>
+ <div class="kpis" style="grid-template-columns:repeat(3,1fr)"><div class="kpi"><span>Total</span><b>${eur(total(r))}</b></div><div class="kpi"><span>Pago</span><b>${eur(paid(r))}</b></div><div class="kpi ${owed(r)>0.005?'crit':''}"><span>Em falta</span><b>${eur(owed(r))}</b></div></div>
+ <h2>Prolongamentos</h2>${(r.ext||[]).length?`<div class="scroll"><table><tr><th>Período</th><th class="n">Dias</th><th class="n">Diária</th><th class="n">Taxa</th><th class="n">Valor</th></tr>${r.ext.map(e=>`<tr><td>${fd(e.from)} → ${fd(e.to)}${e.note?`<br><small>${esc(e.note)}</small>`:''}</td><td class="n">${extDays(e)}</td><td class="n">${eur(e.daily)}</td><td class="n">${e.fee?eur(e.fee):'—'}</td><td class="n"><b>${eur(extDays(e)*e.daily+(+e.fee||0))}</b></td></tr>`).join('')}</table></div>`:'<p class="mut">Sem prolongamentos. Aluguer base: '+baseDays(r)+' dias × '+eur(r.daily)+'.</p>'}
+ <h2 style="margin-top:16px">Pagamentos</h2>${(r.pays||[]).length?`<table>${r.pays.map(p=>`<tr><td>${fd(p.date)}</td><td>${esc(p.method||'')}${p.note?` · <small>${esc(p.note)}</small>`:''}</td><td class="n">${eur(p.amount)}</td></tr>`).join('')}</table>`:'<p class="mut">Sem pagamentos registados.</p>'}
+ <p class="mut">Caução: ${eur(r.deposit)}${r.closed?(r.depositReturned?' · devolvida':' · não devolvida'):''}</p>${r.notes?`<p><b>Notas:</b> ${esc(r.notes)}</p>`:''}${r.damage?`<p><b>À entrega:</b> ${esc(r.damage)}</p>`:''}
+ <div class="acts" style="justify-content:flex-start;margin-top:16px">${r.closed?'':`<button class="b sig" data-a="ext" data-id="${r.id}">Prolongar</button><button class="b" data-a="pay" data-id="${r.id}">Pagamento</button>
+ <a class="b sec" target="_blank" rel="noopener" href="${r.phone?wa(r.phone,msg):'#'}" ${r.phone?'':'onclick="alert(\'Sem telemóvel registado.\');return false"'}>WhatsApp ao cliente</a><button class="b sec" data-a="copy" data-id="${r.id}">Copiar link do cliente</button>`}
+ <button class="b sec" data-a="contract" data-id="${r.id}">Contrato</button><button class="b sec" data-a="ics" data-id="${r.id}">Lembrete calendário</button><button class="b sec" data-a="editrent" data-id="${r.id}">Editar</button>
+ ${r.closed?'':`<button class="b sec" data-a="fin" data-id="${r.id}">Terminar</button>`}<button class="b red" data-a="delrent" data-id="${r.id}">Apagar</button><button class="b sec" data-a="close2">Fechar</button></div>`;
+ $('#dlg2').showModal()}
+
+function contract(id){const r=rent(id),c=car(r.car),s=SET(),w=window.open('','_blank');if(!w)return alert('Permita janelas pop-up para imprimir.');
+ w.document.write(`<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>Contrato de aluguer</title><style>body{font:14px/1.55 Helvetica,Arial,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#111}h1{font-size:22px;text-transform:uppercase}h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:22px 0 6px;border-bottom:1px solid #000}table{width:100%;border-collapse:collapse}td{padding:4px 0;vertical-align:top}td:first-child{width:38%;color:#555}.sig{display:flex;gap:40px;margin-top:60px}.sig div{flex:1;border-top:1px solid #000;padding-top:6px}ol{padding-left:18px}</style></head><body>
+ <h1>Contrato de aluguer de automóvel</h1><p>${esc(s.name||'Locador')}${s.nif?' · NIF '+esc(s.nif):''}${s.address?' · '+esc(s.address):''}${s.phone?' · '+esc(s.phone):''}</p>
+ <h2>Locatário</h2><table><tr><td>Nome</td><td>${esc(r.client)}</td></tr><tr><td>Telemóvel</td><td>${esc(r.phone)}</td></tr><tr><td>Email</td><td>${esc(r.email)}</td></tr><tr><td>NIF</td><td>${esc(r.nif)}</td></tr><tr><td>Carta de condução</td><td>${esc(r.license)}</td></tr></table>
+ <h2>Veículo</h2><table><tr><td>Marca / modelo</td><td>${esc(c?.model)}</td></tr><tr><td>Matrícula</td><td>${esc(c?.plate)}</td></tr><tr><td>Km à saída</td><td>${esc(r.kmOut||'')}</td></tr></table>
+ <h2>Período e valores</h2><table><tr><td>Levantamento</td><td>${fd(r.start)}</td></tr><tr><td>Entrega prevista</td><td>${fd(r.end)}</td></tr><tr><td>Duração</td><td>${days(r)} dias</td></tr><tr><td>Diária</td><td>${eur(r.daily)}</td></tr>${(r.ext||[]).map(e=>`<tr><td>Prolongamento</td><td>${fd(e.from)} a ${fd(e.to)}: ${extDays(e)} dias × ${eur(e.daily)}${e.fee?' + '+eur(e.fee):''}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${eur(total(r))}</b></td></tr><tr><td>Caução</td><td>${eur(r.deposit)}</td></tr></table>
+ <h2>Condições</h2><ol><li>O locatário recebe o veículo em bom estado e compromete-se a devolvê-lo nas mesmas condições, na data acordada.</li><li>A caução é devolvida na entrega do veículo, após verificação do seu estado.</li><li>Qualquer prolongamento deve ser acordado previamente com o locador e implica o pagamento do valor correspondente.</li><li>O locatário é responsável por multas, portagens e infrações ocorridas durante o aluguer.</li><li>O veículo só pode ser conduzido pelo locatário, titular de carta de condução válida.</li></ol>
+ <div class="sig"><div>O Locador</div><div>O Locatário</div></div><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
+
+/* ---------- frota ---------- */
+const sh=file=>createImageBitmap(file,{imageOrientation:'from-image'}).then(b=>{const k=Math.min(1,1600/Math.max(b.width,b.height)),cv=document.createElement('canvas');cv.width=Math.round(b.width*k);cv.height=Math.round(b.height*k);cv.getContext('2d').drawImage(b,0,0,cv.width,cv.height);return new Promise(r=>cv.toBlob(r,'image/jpeg',.82))});
+async function upPhoto(blob){const r=await fetch('/api/photos',{method:'POST',headers:{'x-pass':PW,'content-type':'image/jpeg'},body:blob});if(!r.ok)throw new Error('upload');return (await r.json()).id}
+const delPhoto=id=>fetch('/api/photos/'+id,{method:'DELETE',headers:{'x-pass':PW}}).catch(()=>{});
+
+function carForm(id){const c=id?car(id):{};let ph=[...(c.photos||[])];const added=[],removed=[];
+ const phHtml=()=>`<label>Fotografias (a primeira é a capa)</label><div class="phs">${ph.map((p,i)=>`<div class="t"><img src="/photo/${p}" alt=""><button type="button" data-rm="${p}" aria-label="Remover foto">✕</button>${i?`<button type="button" data-cover="${p}" style="left:2px;right:auto;width:auto;padding:0 6px;font-size:10px" title="Tornar capa">Capa</button>`:'<span class="cv">CAPA</span>'}</div>`).join('')}<label class="add"><input type="file" id="ph_in" accept="image/*" multiple>+ Adicionar<br>fotos</label></div><div id="ph_st" class="mut" style="margin-bottom:10px"></div>`;
+ form(id?'Editar carro':'Novo carro',[
+  {id:'plate',label:'Matrícula',value:c.plate||'',h:1},{id:'model',label:'Marca / modelo',value:c.model||'',h:1},
+  {id:'category',label:'Categoria (ex: Citadino, SUV)',value:c.category||'',h:1},{id:'year',label:'Ano',type:'number',value:c.year||'',h:1},
+  {id:'seats',label:'Lugares',type:'number',value:c.seats||5,h:1},{id:'km',label:'Quilómetros atuais',type:'number',value:c.km||'',h:1},
+  {id:'trans',label:'Caixa',type:'select',value:c.trans||'Manual',options:[['Manual','Manual'],['Automática','Automática']],h:1},{id:'fuel',label:'Combustível',type:'select',value:c.fuel||'Gasóleo',options:['Gasóleo','Gasolina','Híbrido','Elétrico','GPL'].map(x=>[x,x]),h:1},
+  {id:'daily',label:'Diária 1 a 6 dias (€)',type:'number',step:'0.01',value:c.daily||'',h:1},{id:'daily7',label:'Diária 7 a 29 dias (€, opcional)',type:'number',step:'0.01',value:c.daily7||'',h:1},
+  {id:'daily30',label:'Diária 30+ dias (€, opcional)',type:'number',step:'0.01',value:c.daily30||'',h:1},{id:'publish',label:'Mostrar no site público',type:'checkbox',value:id?c.publish:true},
+  {id:'insuranceUntil',label:'Seguro válido até',type:'date',value:c.insuranceUntil||'',h:1},{id:'inspectionUntil',label:'Inspeção (IPO) até',type:'date',value:c.inspectionUntil||'',h:1},
+  {id:'serviceDate',label:'Próxima revisão',type:'date',value:c.serviceDate||'',h:1},{id:'dummy',type:'html',html:'<div></div>'},
+  {id:'note',label:'Anotação interna (jante, riscos, etc.)',type:'textarea',value:c.note||''},{id:'phbox',type:'html',html:`<div id="phw">${phHtml()}</div>`}
+ ],o=>{if(!o.plate)return'Indique a matrícula.';o.plate=o.plate.toUpperCase();o.photos=ph;
+  if(id)Object.assign(c,o);else S.cars.push({id:uid(),...o});removed.forEach(delPhoto)},'Guardar',
+ ({onCancel})=>{onCancel(()=>added.forEach(delPhoto));
+  const redraw=()=>{$('#phw').innerHTML=phHtml();wire()};
+  const wire=()=>{
+   $('#ph_in').onchange=async e=>{const fs=[...e.target.files],st=$('#ph_st');for(let i=0;i<fs.length;i++){st.textContent=`A carregar foto ${i+1} de ${fs.length}…`;try{const pid=await upPhoto(await sh(fs[i]));ph.push(pid);added.push(pid)}catch{st.textContent='Falhou o carregamento de uma foto.';return}}redraw()};
+   $$('#phw [data-rm]').forEach(b=>b.onclick=()=>{const p=b.dataset.rm;ph=ph.filter(x=>x!==p);if(added.includes(p)){delPhoto(p);added.splice(added.indexOf(p),1)}else removed.push(p);redraw()});
+   $$('#phw [data-cover]').forEach(b=>b.onclick=()=>{const p=b.dataset.cover;ph=[p,...ph.filter(x=>x!==p)];redraw()})};
+  wire()})}
+function delCar(id){if(S.rents.some(r=>r.car===id))return alert('Este carro tem alugueres registados e não pode ser apagado. Pode escondê-lo do site público ao editar.');if(confirm('Apagar este carro?')){(car(id).photos||[]).forEach(delPhoto);S.cars=S.cars.filter(c=>c.id!==id);S.expenses=S.expenses.filter(x=>x.car!==id);save();render()}}
+const EXPC=['Manutenção / revisão','Combustível','Seguro','Pneus','Lavagem','Multa','Imposto (IUC)','Outro'].map(x=>[x,x]);
+function expForm(carId){if(!S.cars.length)return alert('Adicione primeiro um carro.');
+ form('Nova despesa',[{id:'car',label:'Carro',type:'select',value:carId||S.cars[0].id,options:S.cars.map(c=>[c.id,label(c)])},{id:'date',label:'Data',type:'date',value:today(),h:1},{id:'amount',label:'Valor (€)',type:'number',step:'0.01',value:'',h:1},{id:'cat',label:'Tipo',type:'select',options:EXPC},{id:'note',label:'Nota',value:''}],
+ o=>{if(!o.amount)return'Indique o valor.';S.expenses.push({id:uid(),car:o.car,date:o.date,amount:o.amount,cat:o.cat,note:o.note})},'Guardar despesa')}
 
 /* ---------- vistas ---------- */
-let view='painel',rf='ativos';
-const TITLES={painel:'Painel',alugueres:'Alugueres',frota:'Frota',pedidos:'Pedidos de reserva',relatorio:'Relatórios'};
-function status(r){const l=diff(today(),r.end);
- if(r.closed)return['Terminado','x'];if(r.start>today())return['Reservado','w'];
- if(l<0)return[`Atrasado ${-l}d`,'d'];if(l===0)return['Termina hoje','d'];if(l===1)return['Termina amanhã','w'];return[`${l} dias`,'ok']}
-function rentRows(list,acts=true){
+let view='painel',rf='ativos',q='';
+const TITLES={painel:'Painel',calendario:'Calendário',alugueres:'Alugueres',frota:'Frota',clientes:'Clientes',pedidos:'Pedidos',despesas:'Despesas',relatorio:'Relatórios',definicoes:'Definições'};
+function rentRows(list){
  if(!list.length)return'<div class="empty">Sem alugueres.</div>';
- return`<div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Período</th><th>Estado</th><th class="n">Total</th><th class="n">Em falta</th>${acts?'<th></th>':''}</tr>`+
- list.map(r=>{const [s,c]=status(r),f=total(r)-r.paid;return`<tr><td><b>${esc(car(r.car)?.plate)}</b><br><small>${esc(car(r.car)?.model)}</small></td>
- <td>${esc(r.client)}${r.phone?`<br><small><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></small>`:''}</td><td>${fd(r.start)} → ${fd(r.end)}<br><small>${days(r)} dias × ${eur(r.daily)}</small></td>
- <td><span class="pill ${c}">${s}</span></td><td class="n">${eur(total(r))}</td><td class="n" style="${f>0?'color:var(--crit);font-weight:700':''}">${f>0?eur(f):'Pago'}</td>
- ${acts&&!r.closed?`<td><div class="acts"><button class="b sm" data-a="ext" data-id="${r.id}">Prolongar</button><button class="b sm sec" data-a="pay" data-id="${r.id}">Pagamento</button><button class="b sm sec" data-a="ics" data-id="${r.id}">Lembrete</button><button class="b sm sec" data-a="fin" data-id="${r.id}">Terminar</button></div></td>`:acts?'<td></td>':''}</tr>`}).join('')+'</table></div>'}
+ return`<div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Período</th><th>Estado</th><th class="n">Total</th><th class="n">Em falta</th></tr>`+
+ list.map(r=>{const [s,c]=statusOf(r),f=owed(r);return`<tr class="click" data-a="detail" data-id="${r.id}"><td><b>${esc(car(r.car)?.plate)}</b><br><small>${esc(car(r.car)?.model)}</small></td>
+ <td>${esc(r.client)}${r.phone?`<br><small>${esc(r.phone)}</small>`:''}</td><td>${fd(r.start)} → ${fd(r.end)}<br><small>${days(r)} dias${(r.ext||[]).length?` · ${r.ext.length} prolong.`:''}</small></td>
+ <td><span class="pill ${c}">${s}</span></td><td class="n">${eur(total(r))}</td><td class="n" style="${f>0.005?'color:var(--crit);font-weight:800':''}">${f>0.005?eur(f):'Pago'}</td></tr>`}).join('')+'</table></div>'}
 
-function monthly(){ // valor contratado por mês, repartido por dia
- const m={};S.rents.forEach(r=>{for(let d=r.start;d<r.end;d=add(d,1)){const k=d.slice(0,7);m[k]=(m[k]||0)+r.daily}});
+function monthly(){const m={};S.rents.forEach(r=>{const parts=[{a:r.start,b:r.baseEnd||r.end,d:r.daily},...(r.ext||[]).map(e=>({a:e.from,b:e.to,d:e.daily}))];
+  parts.forEach(p=>{for(let d=p.a;d<p.b;d=add(d,1)){const k=d.slice(0,7);m[k]=(m[k]||0)+p.d}})});
  const out=[],t=new Date();for(let i=5;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1),k=d.toISOString().slice(0,7);out.push({k,label:d.toLocaleDateString('pt-PT',{month:'short'}).replace('.',''),v:m[k]||0,full:d.toLocaleDateString('pt-PT',{month:'long',year:'numeric'})})}
  return out}
-function chart(){const data=monthly(),W=620,H=230,L=52,B=28,T=14,max=Math.max(1,...data.map(d=>d.v));
+function chart(){const data=monthly(),W=620,H=230,L=58,B=28,T=14,max=Math.max(1,...data.map(d=>d.v));
  const nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(max))),f=max/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p})();
  const bw=(W-L-10)/data.length,y=v=>T+(H-T-B)*(1-v/nice);
- let g='';for(let i=0;i<=2;i++){const v=nice*i/2;g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e4ddd0" stroke-width="1"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6d6a62">${v.toLocaleString('pt-PT')} €</text>`}
- const bars=data.map((d,i)=>{const x=L+i*bw+bw*.2,w=bw*.6,h=Math.max(0,y(0)-y(d.v));
-  return`<g class="bar" data-tip="${esc(d.full)}: ${eur(d.v)}"><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/><path d="M${x} ${y(0)}V${y(d.v)+4}a4 4 0 0 1 4-4h${w-8}a4 4 0 0 1 4 4V${y(0)}z" fill="#9a6b12" ${d.v?'':'opacity="0"'}/><text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#6d6a62">${d.label}</text>${i===data.length-1&&d.v?`<text x="${x+w/2}" y="${y(d.v)-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#1b1c20">${eur(d.v)}</text>`:''}</g>`}).join('');
- return`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valor contratado por mês nos últimos 6 meses">${g}${bars}</svg></div>
- <details><summary>Ver tabela</summary><table>${data.map(d=>`<tr><td>${esc(d.full)}</td><td class="n">${eur(d.v)}</td></tr>`).join('')}</table></details>`}
+ let g='';for(let i=0;i<=2;i++){const v=nice*i/2;g+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e0e0dc"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#66665f">${v.toLocaleString('pt-PT')} €</text>`}
+ const bars=data.map((d,i)=>{const x=L+i*bw+bw*.2,w=bw*.6;
+  return`<g class="bg" data-tip="${esc(d.full)}: ${eur(d.v)}"><rect x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>${d.v?`<path d="M${x} ${y(0)}V${y(d.v)+4}a4 4 0 0 1 4-4h${w-8}a4 4 0 0 1 4 4V${y(0)}z" fill="#a8741a"/>`:''}<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#66665f">${d.label}</text>${i===data.length-1&&d.v?`<text x="${x+w/2}" y="${y(d.v)-6}" text-anchor="middle" font-size="12" font-weight="700" fill="#111">${eur(d.v)}</text>`:''}</g>`}).join('');
+ return`<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valor contratado por mês nos últimos 6 meses">${g}${bars}</svg></div><details><summary>Ver tabela</summary><table>${data.map(d=>`<tr><td>${esc(d.full)}</td><td class="n">${eur(d.v)}</td></tr>`).join('')}</table></details>`}
 
 function painel(){
  const act=S.rents.filter(activeR).sort((a,b)=>a.end.localeCompare(b.end)),inUse=act.filter(r=>r.start<=today());
- const free=S.cars.filter(c=>!busy(c.id)),owed=S.rents.reduce((a,r)=>a+Math.max(0,total(r)-r.paid),0);
- const al=alerts(),mk=today().slice(0,7),mv=(monthly().find(x=>x.k===mk)||{}).v||0;
+ const free=S.cars.filter(c=>!busy(c.id)),oweT=S.rents.reduce((a,r)=>a+Math.max(0,owed(r)),0),al=alerts(),mk=today().slice(0,7),mv=(monthly().find(x=>x.k===mk)||{}).v||0;
+ const np=S.leads.length;
  return`<div class="kpis"><div class="kpi"><span>Alugueres ativos</span><b>${inUse.length}</b></div><div class="kpi"><span>Carros livres</span><b>${free.length}</b></div>
- <div class="kpi ${owed>0?'crit':''}"><span>Por receber</span><b>${eur(owed)}</b></div><div class="kpi"><span>Contratado este mês</span><b>${eur(mv)}</b></div></div>
- ${al.length?`<div class="alerts">${al.map(a=>`<div class="al ${a.c}">${a.c==='d'?'⚠':'🔔'} ${esc(a.t)}</div>`).join('')}</div>`:''}
+ <div class="kpi ${oweT>0.005?'crit':''}"><span>Por receber</span><b>${eur(oweT)}</b></div><div class="kpi"><span>Contratado este mês</span><b>${eur(mv)}</b></div></div>
+ ${np?`<div class="alerts"><div class="al w"><span>📩 ${np} pedido(s) por tratar</span><button class="b sm" data-a="goto" data-id="pedidos">Ver pedidos</button></div></div>`:''}
+ ${al.length?`<div class="alerts">${al.map(a=>`<div class="al ${a.c}"><span>${a.c==='d'?'⚠':'🔔'} ${esc(a.t)}</span>${a.w?`<button class="b sm" data-a="detail" data-id="${a.id}">Abrir</button>`:`<button class="b sm" data-a="editcar" data-id="${a.car}">Atualizar</button>`}</div>`).join('')}</div>`:''}
  <div class="card"><h2>Alugueres ativos</h2>${rentRows(act)}</div>
  <div class="two"><div class="card"><h2>Valor contratado por mês</h2>${chart()}</div>
- <div class="card"><h2>Carros parados</h2>${free.length?free.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #eee8db"><b>${esc(c.plate)}</b> <span class="mut">${esc(c.model)}</span>${c.note?`<br><small>📝 ${esc(c.note)}</small>`:''}</div>`).join(''):'<div class="empty">Todos os carros estão alugados.</div>'}</div></div>`}
+ <div class="card"><h2>Carros parados</h2>${free.length?free.map(c=>`<div style="padding:8px 0;border-bottom:1px solid #ececE8"><b>${esc(c.plate)}</b> <span class="mut">${esc(c.model)}</span>${c.note?`<br><small>📝 ${esc(c.note)}</small>`:''}</div>`).join(''):'<div class="empty">Todos os carros estão alugados.</div>'}</div></div>`}
 
-function alugueres(){const list=S.rents.filter(r=>rf==='ativos'?activeR(r):rf==='terminados'?r.closed:true).sort((a,b)=>b.start.localeCompare(a.start));
- return`<div class="tabs">${['ativos','terminados','todos'].map(t=>`<button data-rf="${t}" class="${rf===t?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div><div class="card">${rentRows(list)}</div>`}
+function calendario(){const N=42,st=add(today(),-7),en=add(st,N);
+ const hdr=Array.from({length:N},(_,i)=>{const d=add(st,i),dt=D(d),we=dt.getDay()%6===0;return`<span class="${d===today()?'td':we?'we':''}" title="${fd(d)}">${dt.getDate()}</span>`}).join('');
+ const pos=(a,b)=>{const s=Math.max(0,diff(st,a)),e=Math.min(N,diff(st,b));return e>s?`left:${s/N*100}%;width:${(e-s)/N*100}%`:null};
+ const rows=S.cars.map(c=>{const bars=S.rents.filter(r=>r.car===c.id&&r.end>st&&r.start<en).map(r=>{const p=pos(r.start,r.end);if(!p)return'';const [,cl]=statusOf(r);
+  return`<button class="bar ${cl==='d'?'d':cl==='w'?'w':cl==='s'?'r':cl==='x'?'x':''}" style="${p}" data-a="detail" data-id="${r.id}" title="${esc(r.client)} · ${fd(r.start)} a ${fd(r.end)}">${esc(r.client)}</button>`}).join('');
+  return`<div class="tl-r"><div class="tl-l">${esc(c.plate)}<small>${esc(c.model)}</small></div><div class="tl-t">${bars}<span class="today" style="left:${(7+.5)/N*100}%"></span></div></div>`}).join('');
+ return`<div class="card"><p class="mut" style="margin-top:0">Próximas 5 semanas. Clique numa barra para ver o aluguer. Barras: preto = ativo · laranja = termina amanhã · vermelho = termina hoje/atrasado · contorno = reservado.</p><div class="tl"><div class="tl-in" style="--n:${N}"><div class="tl-h"><div class="tl-l"></div><div class="tl-t">${hdr}</div></div>${rows||'<div class="empty">Sem carros.</div>'}</div></div></div>`}
 
-function frota(){return`<div class="top" style="margin:0 0 12px"><span class="mut">${S.cars.length} carro(s)</span><button class="b" data-a="newcar">+ Novo carro</button></div>
- <div class="card">${S.cars.length?`<div class="scroll"><table><tr><th>Carro</th><th>Estado</th><th class="n">Diária pública</th><th>No site</th><th>Anotação</th><th></th></tr>${S.cars.map(c=>`<tr><td><b>${esc(c.plate)}</b><br><small>${esc(c.model)}${c.category?' · '+esc(c.category):''}</small></td>
- <td><span class="pill ${busy(c.id)?'w':'ok'}">${busy(c.id)?'Alugado':'Parado'}</span></td><td class="n">${c.daily?eur(c.daily):'—'}</td><td>${c.publish?'Sim':'Não'}</td><td>${esc(c.note)}</td>
- <td><div class="acts"><button class="b sm sec" data-a="editcar" data-id="${c.id}">Editar</button><button class="b sm red" data-a="delcar" data-id="${c.id}">Apagar</button></div></td></tr>`).join('')}</table></div>`:'<div class="empty">Ainda sem carros. Adicione o primeiro.</div>'}</div>
- <div class="card noprint"><h2>Cópia de segurança</h2><button class="b sec" data-a="export">Exportar dados</button> <label style="display:inline-block;margin-left:12px">Importar <input type="file" accept=".json" id="imp" style="width:auto"></label></div>`}
+function alugueres(){const t=q.toLowerCase();
+ const list=S.rents.filter(r=>(rf==='ativos'?activeR(r):rf==='terminados'?r.closed:true)&&(!t||(r.client+' '+(car(r.car)?.plate||'')+' '+(car(r.car)?.model||'')+' '+(r.phone||'')).toLowerCase().includes(t))).sort((a,b)=>b.start.localeCompare(a.start));
+ return`<div class="tabs">${['ativos','terminados','todos'].map(x=>`<button data-rf="${x}" class="${rf===x?'on':''}">${x}</button>`).join('')}<input id="q" type="search" placeholder="Pesquisar cliente, matrícula…" value="${esc(q)}" aria-label="Pesquisar"></div><div class="card" id="rl">${rentRows(list)}</div>`}
+
+function frota(){
+ return`<div class="top" style="margin:0 0 14px"><span class="mut">${S.cars.length} carro(s)</span><button class="b sig" data-a="newcar">+ Adicionar carro à frota</button></div>
+ ${S.cars.length?`<div class="cgrid">${S.cars.map(c=>{const b=busy(c.id),al=alerts().filter(a=>a.car===c.id);return`<div class="cc"><div class="ph">${c.photos?.[0]?`<img src="/photo/${c.photos[0]}" alt="">`:'Sem fotografia'}<span class="pill ${b?'w':'ok'}">${b?'Alugado':'Parado'}</span></div>
+ <div class="cb"><h3>${esc(c.model)||'Sem modelo'}</h3><span>${esc(c.plate)}${c.category?' · '+esc(c.category):''}</span>
+ <small>${[c.year,c.seats&&c.seats+' lug.',c.trans,c.fuel,c.km&&c.km.toLocaleString('pt-PT')+' km'].filter(Boolean).join(' · ')}</small>
+ <small>${c.daily?eur(c.daily)+'/dia':'sem preço'}${c.daily7?' · 7d: '+eur(c.daily7):''}${c.daily30?' · 30d: '+eur(c.daily30):''} · site: ${c.publish?'visível':'oculto'}</small>
+ ${al.map(a=>`<span class="pill ${a.c}" style="align-self:flex-start;white-space:normal">${esc(a.t.replace(c.plate+': ',''))}</span>`).join('')}${c.note?`<small>📝 ${esc(c.note)}</small>`:''}
+ <div class="acts" style="justify-content:flex-start;margin-top:auto;padding-top:8px"><button class="b sm" data-a="editcar" data-id="${c.id}">Editar</button><button class="b sm sec" data-a="newexp" data-id="${c.id}">Despesa</button><button class="b sm red" data-a="delcar" data-id="${c.id}">Apagar</button></div></div></div>`}).join('')}</div>`:'<div class="card"><div class="empty">Ainda sem carros. Adicione o primeiro, com fotografias, preços e datas de seguro e inspeção.</div></div>'}`}
+
+function clientes(){const m={};S.rents.forEach(r=>{const k=(r.phone||r.client).toLowerCase();const x=m[k]||(m[k]={name:r.client,phone:r.phone,email:r.email,n:0,sum:0,owe:0,last:''});x.n++;x.sum+=total(r);x.owe+=Math.max(0,owed(r));if(r.start>=x.last){x.last=r.start;x.name=r.client;x.email=r.email||x.email}});
+ const L=Object.values(m).sort((a,b)=>b.sum-a.sum);
+ return`<div class="card">${L.length?`<div class="scroll"><table><tr><th>Cliente</th><th>Contacto</th><th class="n">Alugueres</th><th class="n">Total faturado</th><th class="n">Em falta</th><th>Último</th><th></th></tr>${L.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.phone||'')}${c.email?'<br><small>'+esc(c.email)+'</small>':''}</td><td class="n">${c.n}</td><td class="n">${eur(c.sum)}</td><td class="n" style="${c.owe>0.005?'color:var(--crit);font-weight:800':''}">${c.owe>0.005?eur(c.owe):'—'}</td><td>${fd(c.last)}</td>
+ <td><div class="acts"><button class="b sm" data-a="newfor" data-id="${esc(c.name)}">Novo aluguer</button>${c.phone?`<a class="b sm sec" target="_blank" rel="noopener" href="${wa(c.phone,'Olá '+c.name+', ')}">WhatsApp</a>`:''}</div></td></tr>`).join('')}</table></div>`:'<div class="empty">Os clientes aparecem aqui depois do primeiro aluguer.</div>'}</div>`}
 
 function pedidos(){const L=[...S.leads].sort((a,b)=>b.created.localeCompare(a.created));
- return`<div class="card">${L.length?L.map(l=>`<div style="padding:14px 0;border-bottom:1px solid #eee8db;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
- <div><b>${esc(l.name)}</b> · <a href="tel:${esc(l.phone)}">${esc(l.phone)}</a><br><small>${esc(car(l.car)?.model||'Carro a combinar')} · ${l.start?fd(l.start)+' → '+fd(l.end):'datas por definir'} · pedido a ${new Date(l.created).toLocaleDateString('pt-PT')}</small>${l.message?`<br>${esc(l.message)}`:''}</div>
- <div class="acts"><button class="b sm" data-a="lead" data-id="${l.id}">Criar aluguer</button><button class="b sm sec" data-a="dellead" data-id="${l.id}">Arquivar</button></div></div>`).join(''):'<div class="empty">Sem pedidos novos. Os pedidos feitos no site aparecem aqui.</div>'}</div>`}
+ return`<div class="card">${L.length?L.map(l=>{const ext=l.type==='ext',c=car(l.car),r=ext?rent(l.rent):null;
+ return`<div style="padding:14px 0;border-bottom:1px solid #ececE8;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+ <div><span class="pill ${ext?'s':'w'}">${ext?'Prolongamento':'Reserva'}</span> <b>${esc(l.name)}</b> · ${l.phone?`<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>`:''}${l.email?' · '+esc(l.email):''}<br>
+ <small>${esc(c?.model||'Carro a combinar')}${c?' · '+esc(c.plate):''} · ${ext?`prolongar de ${fd(l.start)} até <b>${fd(l.end)}</b> (+${diff(l.start,l.end)} dias${r?' · '+eur(diff(l.start,l.end)*r.daily):''})`:(l.start?fd(l.start)+' → '+fd(l.end):'datas por definir')} · pedido a ${new Date(l.created).toLocaleDateString('pt-PT')}</small>${l.message?`<br>${esc(l.message)}`:''}</div>
+ <div class="acts">${ext?`<button class="b sm sig" data-a="approve" data-id="${l.id}">Aprovar e prolongar</button>`:`<button class="b sm sig" data-a="lead" data-id="${l.id}">Criar aluguer</button>`}${l.phone?`<a class="b sm sec" target="_blank" rel="noopener" href="${wa(l.phone,'Olá '+l.name+', recebemos o seu pedido. ')}">WhatsApp</a>`:''}<button class="b sm sec" data-a="dellead" data-id="${l.id}">Arquivar</button></div></div>`}).join(''):'<div class="empty">Sem pedidos novos. Reservas e pedidos de prolongamento feitos pelos clientes aparecem aqui.</div>'}</div>`}
+
+let ef='';
+function despesas(){const L=S.expenses.filter(x=>!ef||x.car===ef).sort((a,b)=>b.date.localeCompare(a.date)),T=L.reduce((a,x)=>a+x.amount,0);
+ return`<div class="tabs"><select id="ef" style="width:auto;margin:0"><option value="">Todos os carros</option>${S.cars.map(c=>`<option value="${c.id}" ${ef===c.id?'selected':''}>${esc(label(c))}</option>`).join('')}</select><button class="b sig" data-a="newexp" style="margin-left:auto">+ Nova despesa</button></div>
+ <div class="card">${L.length?`<div class="scroll"><table><tr><th>Data</th><th>Carro</th><th>Tipo</th><th>Nota</th><th class="n">Valor</th><th></th></tr>${L.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(car(x.car)?.plate)}</td><td>${esc(x.cat)}</td><td>${esc(x.note)}</td><td class="n">${eur(x.amount)}</td><td><button class="b sm red" data-a="delexp" data-id="${x.id}">Apagar</button></td></tr>`).join('')}<tr><th colspan="4">Total</th><th class="n">${eur(T)}</th><th></th></tr></table></div>`:'<div class="empty">Sem despesas registadas. Registe manutenção, combustível, seguro e multas para ver o resultado por carro.</div>'}</div>`}
 
 let lastRows=[];
 function relatorio(){const y=new Date().getFullYear();
@@ -231,38 +379,78 @@ function relatorio(){const y=new Date().getFullYear();
  <div><label for="rf">De</label><input id="rf" type="date" value="${y}-01-01"></div><div><label for="rt">Até</label><input id="rt" type="date" value="${y}-12-31"></div></div></div><div id="rr"></div>`}
 function mkRel(){const c=$('#rc').value,f=$('#rf').value,t=$('#rt').value;
  const rs=S.rents.filter(r=>(!c||r.car===c)&&r.start<=t&&r.end>=f).sort((a,b)=>a.start.localeCompare(b.start));lastRows=rs;
- const T=rs.reduce((a,r)=>a+total(r),0),P=rs.reduce((a,r)=>a+r.paid,0),Dp=rs.reduce((a,r)=>a+r.deposit,0);
- $('#rr').innerHTML=`<div class="card"><h2>Relatório de alugueres</h2><p class="mut">${fd(f)} a ${fd(t)}${c?' · '+esc(label(car(c))):' · todos os carros'}</p><div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Saída</th><th>Entrada</th><th class="n">Dias</th><th class="n">Diária</th><th class="n">Total</th><th class="n">Pago</th><th class="n">Caução</th></tr>
- ${rs.map(r=>`<tr><td>${esc(car(r.car)?.plate)}</td><td>${esc(r.client)}</td><td>${fd(r.start)}</td><td>${fd(r.end)}</td><td class="n">${days(r)}</td><td class="n">${eur(r.daily)}</td><td class="n">${eur(total(r))}</td><td class="n">${eur(r.paid)}</td><td class="n">${eur(r.deposit)}</td></tr>`).join('')}
+ const ex=S.expenses.filter(x=>(!c||x.car===c)&&x.date>=f&&x.date<=t),X=ex.reduce((a,x)=>a+x.amount,0);
+ const T=rs.reduce((a,r)=>a+total(r),0),P=rs.reduce((a,r)=>a+paid(r),0),Dp=rs.reduce((a,r)=>a+(+r.deposit||0),0);
+ $('#rr').innerHTML=`<div class="kpis"><div class="kpi"><span>Faturado</span><b>${eur(T)}</b></div><div class="kpi"><span>Recebido</span><b>${eur(P)}</b></div><div class="kpi"><span>Despesas</span><b>${eur(X)}</b></div><div class="kpi"><span>Resultado</span><b>${eur(T-X)}</b></div></div>
+ <div class="card"><h2>Relatório de alugueres</h2><p class="mut">${fd(f)} a ${fd(t)}${c?' · '+esc(label(car(c))):' · todos os carros'}</p><div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Saída</th><th>Entrada</th><th class="n">Dias</th><th class="n">Prolong.</th><th class="n">Total</th><th class="n">Pago</th><th class="n">Caução</th></tr>
+ ${rs.map(r=>`<tr><td>${esc(car(r.car)?.plate)}</td><td>${esc(r.client)}</td><td>${fd(r.start)}</td><td>${fd(r.end)}</td><td class="n">${days(r)}</td><td class="n">${(r.ext||[]).length||'—'}</td><td class="n">${eur(total(r))}</td><td class="n">${eur(paid(r))}</td><td class="n">${eur(r.deposit)}</td></tr>`).join('')}
  <tr><th colspan="6">Total · ${rs.length} alugueres</th><th class="n">${eur(T)}</th><th class="n">${eur(P)}</th><th class="n">${eur(Dp)}</th></tr></table></div></div>
+ ${ex.length?`<div class="card"><h2>Despesas</h2><table>${ex.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(car(x.car)?.plate)}</td><td>${esc(x.cat)}</td><td>${esc(x.note)}</td><td class="n">${eur(x.amount)}</td></tr>`).join('')}<tr><th colspan="4">Total</th><th class="n">${eur(X)}</th></tr></table></div>`:''}
  <div class="noprint" style="display:flex;gap:8px"><button class="b" onclick="print()">Imprimir / guardar PDF</button><button class="b sec" data-a="csv">Exportar Excel (CSV)</button></div>`}
 
-const VIEWS={painel,alugueres,frota,pedidos,relatorio};
+function definicoes(){const s=SET(),v=(k,d='')=>esc(s[k]??d),ck=(k,d=true)=>(s[k]??d)?'checked':'';
+ return`<form class="card" id="sf" style="max-width:760px"><h2>O seu negócio (aparece no site)</h2><div class="fields">
+ <div><label for="s_name">Nome do negócio</label><input id="s_name" value="${v('name')}"></div><div><label for="s_city">Cidade</label><input id="s_city" value="${v('city')}"></div>
+ <div><label for="s_phone">Telefone</label><input id="s_phone" type="tel" value="${v('phone')}"></div><div><label for="s_whatsapp">WhatsApp (com indicativo, ex: 351912345678)</label><input id="s_whatsapp" value="${v('whatsapp')}"></div>
+ <div><label for="s_email">Email de contacto</label><input id="s_email" type="email" value="${v('email')}"></div><div><label for="s_nif">NIF (para o contrato)</label><input id="s_nif" value="${v('nif')}"></div>
+ <div class="full"><label for="s_address">Morada</label><input id="s_address" value="${v('address')}"></div></div>
+ <h2 style="margin-top:10px">Avisos automáticos</h2><p class="mut" style="margin-top:0">Enviados pelo servidor, mesmo com o painel fechado. Aviso 1 dia antes do fim de cada aluguer, e também nesse dia.</p>
+ <div class="fields"><div class="full"><label class="chk"><input type="checkbox" id="s_chEmail" ${ck('chEmail',false)}>Enviar por email</label></div>
+ <div class="full"><label for="s_notifyEmail">O seu email para receber avisos</label><input id="s_notifyEmail" type="email" value="${v('notifyEmail')}"></div>
+ <div class="full"><label class="chk"><input type="checkbox" id="s_chWhats" ${ck('chWhats',false)}>Enviar por WhatsApp</label></div>
+ <div><label for="s_callmebotPhone">O seu número WhatsApp (ex: 351912345678)</label><input id="s_callmebotPhone" value="${v('callmebotPhone')}"></div><div><label for="s_callmebotKey">Chave CallMeBot</label><input id="s_callmebotKey" value="${v('callmebotKey')}"></div>
+ <div class="full hint">Para ativar o WhatsApp (grátis): no seu telemóvel, adicione o contacto <b>+34 644 51 95 23</b> e envie-lhe a mensagem <b>I allow callmebot to send me messages</b>. Ele responde com a chave. Cole-a aqui.</div>
+ <div><label for="s_hour">Hora do aviso (Portugal)</label><input id="s_hour" type="number" min="0" max="23" value="${v('hour',9)}"></div><div></div>
+ <div class="full"><label class="chk"><input type="checkbox" id="s_d1" ${ck('d1')}>Avisar 1 dia antes do fim do aluguer</label><label class="chk"><input type="checkbox" id="s_d0" ${ck('d0')}>Avisar no próprio dia</label><label class="chk"><input type="checkbox" id="s_late" ${ck('late')}>Avisar se a entrega estiver atrasada</label>
+ <label class="chk"><input type="checkbox" id="s_notifyClient" ${ck('notifyClient',false)}>Enviar também um email ao cliente (se tiver email registado), com link para prolongar</label></div></div>
+ <div class="dfoot" style="justify-content:flex-start"><button class="b sig" type="submit">Guardar definições</button><button class="b sec" type="button" data-a="testnotify">Enviar aviso de teste</button></div><div id="sres" class="hint" hidden></div></form>
+ <div class="card noprint" style="max-width:760px"><h2>Cópia de segurança</h2><button class="b sec" data-a="export">Exportar todos os dados</button> <label style="display:inline-block;margin-left:12px">Importar <input type="file" accept=".json" id="imp" style="width:auto;display:inline-block"></label><p class="mut">As fotografias ficam guardadas no servidor e não vão na exportação.</p></div>`}
+
+const VIEWS={painel,calendario,alugueres,frota,clientes,pedidos,despesas,relatorio,definicoes};
 function render(){$('#title').textContent=TITLES[view];$$('aside .nav').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
- const n=S.leads.length;$('#nl').hidden=!n;$('#nl').textContent=n;$('#newrent').hidden=view==='relatorio';
- $('#view').innerHTML=VIEWS[view]();if(view==='relatorio'){['rc','rf','rt'].forEach(i=>$('#'+i).onchange=mkRel);mkRel()}
- const im=$('#imp');if(im)im.onchange=()=>im.files[0]?.text().then(t=>{S=JSON.parse(t);S.leads=S.leads||[];save();render()})}
+ const n=S.leads.length;$('#nl').hidden=!n;$('#nl').textContent=n;$('#newrent').hidden=!['painel','alugueres','calendario'].includes(view);
+ if(SET().name)$('#abrand').innerHTML=esc(SET().name)+'<i></i>';
+ $('#view').innerHTML=VIEWS[view]();
+ if(view==='relatorio'){['rc','rf','rt'].forEach(i=>$('#'+i).onchange=mkRel);mkRel()}
+ if(view==='alugueres')$('#q').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;const h=VIEWS.alugueres();const d=document.createElement('div');d.innerHTML=h;$('#rl').innerHTML=d.querySelector('#rl').innerHTML}
+ if(view==='despesas')$('#ef').onchange=e=>{ef=e.target.value;render()};
+ if(view==='definicoes')$('#sf').onsubmit=saveSettings;
+ const im=$('#imp');if(im)im.onchange=()=>im.files[0]?.text().then(t=>{S=JSON.parse(t);norm();save();render()})}
 $$('aside .nav').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+function collectSettings(){const g=i=>$('#s_'+i),o={};
+ ['name','city','phone','whatsapp','email','nif','address','notifyEmail','callmebotPhone','callmebotKey'].forEach(k=>o[k]=g(k).value.trim());
+ ['chEmail','chWhats','d1','d0','late','notifyClient'].forEach(k=>o[k]=g(k).checked);o.hour=Math.min(23,Math.max(0,parseInt(g('hour').value)||9));
+ S.settings=o;save()}
+function saveSettings(e){e.preventDefault();collectSettings();render();alert('Definições guardadas.')}
+async function testNotify(){const b=$('#sres');b.hidden=false;b.textContent='A guardar e a enviar…';
+ collectSettings();await pushing;
+ try{const r=await api('POST','notify-test','{}');b.innerHTML=(r.sent.length?`Enviado por: <b>${r.sent.join(', ')}</b>. Confirme que recebeu.`:'')+(r.errors.length?(r.sent.length?'<br>':'')+'Problema: '+esc(r.errors.join(' | ')):'')}
+ catch(e){b.textContent='Falhou o pedido ao servidor.'}}
 
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 function ics(r){const c=car(r.car),d=s=>s.replace(/-/g,''),t=`Fim aluguer ${c?.plate} - ${r.client}`;
  const ev=(n,trig,sum)=>`BEGIN:VEVENT\r\nUID:${r.id}${n}@alug\r\nDTSTAMP:${d(today())}T090000Z\r\nDTSTART;VALUE=DATE:${d(r.end)}\r\nSUMMARY:${sum}\r\nBEGIN:VALARM\r\nTRIGGER:${trig}\r\nACTION:DISPLAY\r\nDESCRIPTION:${sum}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
  dl(`aluguer-${c?.plate}.ics`,`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alugueres//PT\r\n${ev('a','-P1DT0H0M0S',t)}${ev('b','PT0S',t+' (hoje)')}END:VCALENDAR`,'text/calendar')}
-function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[['Carro','Cliente','Saída','Entrada','Dias','Diária','Total','Pago','Caução'].map(q).join(';')];
- lastRows.forEach(r=>L.push([car(r.car)?.plate,r.client,r.start,r.end,days(r),r.daily,total(r),r.paid,r.deposit].map(q).join(';')));dl('relatorio-alugueres.csv','﻿'+L.join('\r\n'),'text/csv')}
+function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[['Carro','Cliente','Saída','Entrada','Dias','Total','Pago','Caução'].map(q).join(';')];
+ lastRows.forEach(r=>L.push([car(r.car)?.plate,r.client,r.start,r.end,days(r),total(r),paid(r),r.deposit].map(q).join(';')));dl('relatorio-alugueres.csv','﻿'+L.join('\r\n'),'text/csv')}
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-rf]');if(!t)return;
  if(t.dataset.rf){rf=t.dataset.rf;return render()}
- const id=t.dataset.id;({ext:()=>extend(id),pay:()=>pay(id),fin:()=>fin(id),ics:()=>ics(rent(id)),newcar:()=>carForm(),editcar:()=>carForm(id),delcar:()=>delCar(id),
-  export:()=>dl('alugueres-backup.json',JSON.stringify(S),'application/json'),csv,
-  lead:()=>{const l=S.leads.find(x=>x.id===id);rentForm({car:l.car&&car(l.car)?l.car:undefined,client:l.name,phone:l.phone,start:l.start||undefined,end:l.end||undefined,leadId:l.id})},
-  dellead:()=>{if(confirm('Arquivar este pedido?')){S.leads=S.leads.filter(x=>x.id!==id);save();render()}}})[t.dataset.a]?.()});
+ const id=t.dataset.id,a=t.dataset.a,inD2=!!t.closest('#dlg2');
+ if(inD2&&a!=='detail'&&a!=='copy')$('#dlg2').close();
+ ({detail:()=>detail(id),close2:()=>{},goto:()=>{view=id;render()},ext:()=>extend(id),pay:()=>payForm(id),fin:()=>finForm(id),contract:()=>contract(id),editrent:()=>rentForm({},id),delrent:()=>delRent(id),
+  copy:()=>{navigator.clipboard.writeText(clientLink(rent(id))).then(()=>{t.textContent='Link copiado ✓'},()=>prompt('Copie o link:',clientLink(rent(id))))},
+  ics:()=>ics(rent(id)),newcar:()=>carForm(),editcar:()=>carForm(id),delcar:()=>delCar(id),newexp:()=>expForm(id),delexp:()=>{if(confirm('Apagar despesa?')){S.expenses=S.expenses.filter(x=>x.id!==id);save();render()}},
+  newfor:()=>{const p=[...S.rents].reverse().find(r=>r.client===id);rentForm({client:id,phone:p?.phone,email:p?.email})},
+  export:()=>dl('alugueres-backup.json',JSON.stringify(S),'application/json'),csv,testnotify:testNotify,
+  lead:()=>{const l=S.leads.find(x=>x.id===id);rentForm({car:l.car&&car(l.car)?l.car:undefined,client:l.name,phone:l.phone,email:l.email,start:l.start||undefined,end:l.end||undefined,leadId:l.id})},
+  approve:()=>{const l=S.leads.find(x=>x.id===id);if(!rent(l.rent))return alert('O aluguer deste pedido já não existe.');extend(l.rent,l.end,l.id)},
+  dellead:()=>{if(confirm('Arquivar este pedido?')){S.leads=S.leads.filter(x=>x.id!==id);save();render()}}})[a]?.()});
 
-/* arranque */
-(async()=>{try{await api('GET','ping');}catch(e){if(e.auth){return showLogin()}}
+(async()=>{try{await api('GET','ping')}catch(e){if(e.auth)return showLogin()}
  if(!PW)return showLogin();$('#app').hidden=false;render();pull(true);
- setInterval(()=>{if(!document.hidden&&!$('#dlg').open)pull()},30000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#dlg').open)pull()})})();
-const tip=$('#tip');document.addEventListener('mousemove',e=>{const g=e.target.closest('.bar');if(!g){tip.hidden=true;return}
- const r=g.closest('.chart').getBoundingClientRect();tip.textContent=g.dataset.tip;tip.hidden=false;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';if(tip.parentNode!==g.closest('.chart'))g.closest('.chart').appendChild(tip)});
+ setInterval(()=>{if(!document.hidden&&!$('#dlg').open&&!$('#dlg2').open)pull()},30000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#dlg').open&&!$('#dlg2').open)pull()})})();
+const tip=$('#tip');document.addEventListener('mousemove',e=>{const g=e.target.closest('.bg');if(!g){tip.hidden=true;return}
+ const ch=g.closest('.chart'),r=ch.getBoundingClientRect();tip.textContent=g.dataset.tip;tip.hidden=false;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';if(tip.parentNode!==ch)ch.appendChild(tip)});
 </script></body></html>
