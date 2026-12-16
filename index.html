@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alugueres</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111827">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:#f3f4f6;color:#111827;padding-bottom:70px}
+header{background:#111827;color:#fff;padding:14px 16px;font-weight:700;font-size:18px}
+main{max-width:760px;margin:auto;padding:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111827}
+nav button{flex:1;background:none;border:0;color:#9ca3af;padding:14px 4px;font-size:14px}
+nav button.on{color:#38bdf8;font-weight:700}
+.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+h2{margin:18px 0 6px;font-size:17px}small,.mut{color:#6b7280}
+button.b,a.b{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;text-decoration:none;display:inline-block;cursor:pointer}
+button.g{background:#e5e7eb;color:#111827}button.r{background:#dc2626}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font:inherit;margin:3px 0 10px;background:#fff}
+label{font-size:13px;color:#4b5563}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;color:#fff;background:#16a34a}
+.tag.w{background:#f59e0b}.tag.d{background:#dc2626}.tag.x{background:#6b7280}
+.alert{background:#fef3c7;border-left:4px solid #f59e0b;padding:10px;border-radius:8px;margin:8px 0}
+.alert.d{background:#fee2e2;border-color:#dc2626}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px;border-bottom:1px solid #e5e7eb;text-align:left}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff}.card{box-shadow:none}}
+</style></head><body>
+<header>🚗 Alugueres</header><main id="m"></main>
+<nav><button data-t="painel">Painel</button><button data-t="frota">Frota</button><button data-t="novo">Novo aluguer</button><button data-t="rel">Relatório</button></nav>
+<script>
+const K='alugueres_v1';
+let S=JSON.parse(localStorage.getItem(K)||'{"cars":[],"rents":[]}');
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const $=s=>document.querySelector(s);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date().toISOString().slice(0,10);
+const D=s=>new Date(s+'T00:00:00');
+const diff=(a,b)=>Math.round((D(b)-D(a))/864e5);
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const fd=s=>s.split('-').reverse().join('/');
+const eur=n=>(+n||0).toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const car=id=>S.cars.find(c=>c.id===id);
+const days=r=>Math.max(1,diff(r.start,r.end));
+const total=r=>days(r)*r.daily;
+const active=r=>!r.closed;
+const busy=id=>S.rents.some(r=>active(r)&&r.car===id&&r.start<=today());
+let tab='painel';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});
+
+function status(r){const left=diff(today(),r.end);
+ if(r.closed)return['Terminado','x'];
+ if(r.start>today())return['Reservado','w'];
+ if(left<0)return[`Atrasado ${-left}d`,'d'];
+ if(left===0)return['Termina hoje','d'];
+ if(left===1)return['Termina amanhã','w'];
+ return[`${left} dias restantes`,''];}
+
+function alerts(){const out=[];
+ S.rents.filter(r=>active(r)&&r.start<=today()).forEach(r=>{const l=diff(today(),r.end),c=car(r.car);
+  const n=c?c.plate:'?';
+  if(l<0)out.push([`⚠ ${n} (${r.client}): aluguer terminou há ${-l} dia(s)`,'d']);
+  else if(l===0)out.push([`⚠ ${n} (${r.client}): aluguer termina HOJE`,'d']);
+  else if(l===1)out.push([`🔔 ${n} (${r.client}): aluguer termina AMANHÃ`,'']);});
+ return out;}
+
+async function notify(){
+ if(!('Notification'in window)||Notification.permission!=='granted')return;
+ const key='notif_'+today(),seen=JSON.parse(localStorage.getItem(key)||'[]');
+ const reg=await navigator.serviceWorker?.getRegistration();
+ alerts().forEach(([t])=>{if(seen.includes(t))return;seen.push(t);
+  reg?reg.showNotification('Aluguer',{body:t,icon:'icon.svg'}):new Notification('Aluguer',{body:t});});
+ localStorage.setItem(key,JSON.stringify(seen));}
+
+function ics(r){const c=car(r.car);const d=s=>s.replace(/-/g,'');
+ const ev=(uidx,date,title,min)=>`BEGIN:VEVENT\r\nUID:${uidx}@alug\r\nDTSTAMP:${d(today())}T090000Z\r\nDTSTART;VALUE=DATE:${d(date)}\r\nSUMMARY:${title}\r\nBEGIN:VALARM\r\nTRIGGER:${min}\r\nACTION:DISPLAY\r\nDESCRIPTION:${title}\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+ const t=`Fim aluguer ${c?.plate} - ${r.client}`;
+ const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Alugueres//PT\r\n${ev(r.id+'a',r.end,t+' (AMANHÃ)','-P1DT0H0M0S').replace('SUMMARY:'+t+' (AMANHÃ)','SUMMARY:'+t)}${ev(r.id+'b',r.end,t+' (HOJE)','PT0S')}END:VCALENDAR`;
+ dl(`aluguer-${c?.plate}.ics`,txt,'text/calendar');}
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+
+function draw(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ ({painel,frota,novo,rel})[tab]();}
+
+function painel(){
+ const al=alerts();
+ const act=S.rents.filter(active).sort((a,b)=>a.end.localeCompare(b.end));
+ const free=S.cars.filter(c=>!busy(c.id));
+ let h='';
+ if('Notification'in window&&Notification.permission==='default')h+=`<div class="card noprint"><button class="b" onclick="Notification.requestPermission().then(()=>{notify();draw()})">Ativar notificações</button><br><small>Avisa 1 dia antes e no dia em que o aluguer termina (ao abrir a app). Para avisos com a app fechada use o botão "📅 Lembrete" em cada aluguer.</small></div>`;
+ h+=al.map(([t,c])=>`<div class="alert ${c}">${esc(t)}</div>`).join('');
+ h+=`<h2>Alugueres ativos (${act.length})</h2>`;
+ h+=act.map(r=>{const c=car(r.car),[s,cl]=status(r);const owed=total(r)-r.paid;
+  return`<div class="card"><div class="row"><b>${esc(c?.plate)} · ${esc(c?.model)}</b><span class="tag ${cl}">${s}</span></div>
+  <div>${esc(r.client)} ${r.phone?`· <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a>`:''}</div>
+  <small>${fd(r.start)} → ${fd(r.end)} · ${days(r)} dias × ${eur(r.daily)} = <b>${eur(total(r))}</b><br>Pago ${eur(r.paid)}${owed>0?` · <b style="color:#dc2626">Falta ${eur(owed)}</b>`:''} · Caução ${eur(r.deposit)}</small>
+  <div class="row noprint" style="margin-top:8px"><button class="b" onclick="ext('${r.id}')">Prolongar</button><button class="b g" onclick="pay('${r.id}')">+ Pagamento</button><button class="b g" onclick="ics(S.rents.find(x=>x.id=='${r.id}'))">📅 Lembrete</button><button class="b g" onclick="fin('${r.id}')">Terminar</button></div></div>`}).join('')||'<p class="mut">Sem alugueres ativos.</p>';
+ h+=`<h2>Carros parados (${free.length})</h2>`;
+ h+=free.map(c=>`<div class="card"><b>${esc(c.plate)} · ${esc(c.model)}</b>${c.note?`<br><small>📝 ${esc(c.note)}</small>`:''}</div>`).join('')||'<p class="mut">Nenhum.</p>';
+ $('#m').innerHTML=h;}
+
+function ext(id){const r=S.rents.find(x=>x.id===id);
+ const v=prompt(`Prolongar até que data? (AAAA-MM-DD)\nAtual: ${r.end}`,add(r.end,1));if(!v||!/^\d{4}-\d\d-\d\d$/.test(v))return;
+ if(v<=r.end)return alert('A nova data tem de ser depois da atual.');
+ const extra=diff(r.end,v)*r.daily;
+ r.end=v;save();
+ if(confirm(`Prolongado. Valor acrescido: ${eur(extra)}.\nO cliente já pagou este valor?`)){r.paid+=extra;save()}
+ draw();}
+function pay(id){const r=S.rents.find(x=>x.id===id);const v=parseFloat((prompt('Valor recebido (€):')||'').replace(',','.'));if(v>0){r.paid+=v;save();draw()}}
+function fin(id){const r=S.rents.find(x=>x.id===id);if(!confirm('Terminar este aluguer?'))return;
+ r.closed=true;if(r.end>today())r.end=today();save();draw()}
+
+function frota(){
+ $('#m').innerHTML=`<div class="card"><b>Adicionar carro</b><br><label>Matrícula</label><input id="p"><label>Marca / modelo</label><input id="mo"><label>Anotação (ex: jante, revisão…)</label><textarea id="n" rows="2"></textarea><button class="b" onclick="addCar()">Guardar</button></div>`+
+ S.cars.map(c=>`<div class="card"><div class="row"><b>${esc(c.plate)} · ${esc(c.model)}</b><span class="tag ${busy(c.id)?'w':''}">${busy(c.id)?'Alugado':'Parado'}</span></div>
+ <label>Anotação</label><textarea rows="2" onchange="car('${c.id}').note=this.value;save()">${esc(c.note)}</textarea>
+ <button class="b g r" style="color:#fff" onclick="delCar('${c.id}')">Apagar</button></div>`).join('')+
+ `<div class="card noprint"><b>Cópia de segurança</b><br><button class="b g" onclick="dl('alugueres-backup.json',JSON.stringify(S),'application/json')">Exportar</button> <input type="file" accept=".json" onchange="imp(this.files[0])"></div>`;}
+function addCar(){const p=$('#p').value.trim().toUpperCase(),m=$('#mo').value.trim();if(!p)return alert('Indique a matrícula');
+ S.cars.push({id:uid(),plate:p,model:m,note:$('#n').value});save();frota()}
+function delCar(id){if(S.rents.some(r=>r.car===id))return alert('Este carro tem alugueres registados; não pode ser apagado.');if(confirm('Apagar carro?')){S.cars=S.cars.filter(c=>c.id!==id);save();frota()}}
+function imp(f){if(!f)return;f.text().then(t=>{S=JSON.parse(t);save();draw()})}
+
+function novo(){
+ if(!S.cars.length){$('#m').innerHTML='<p>Primeiro adicione carros na Frota.</p>';return}
+ $('#m').innerHTML=`<div class="card"><b>Novo aluguer</b><br>
+ <label>Carro</label><select id="c">${S.cars.map(c=>`<option value="${c.id}">${esc(c.plate)} · ${esc(c.model)}${busy(c.id)?' (alugado)':''}</option>`).join('')}</select>
+ <label>Cliente</label><input id="cl"><label>Telemóvel</label><input id="ph" type="tel">
+ <div class="g2"><div><label>Saída</label><input id="s" type="date" value="${today()}"></div><div><label>Entrada</label><input id="e" type="date" value="${add(today(),1)}"></div>
+ <div><label>Diária (€)</label><input id="d" type="number" step="0.01"></div><div><label>Caução (€)</label><input id="dp" type="number" step="0.01" value="0"></div></div>
+ <label>Já pago (€)</label><input id="pd" type="number" step="0.01" value="0">
+ <button class="b" onclick="addRent()">Registar</button></div>`;}
+function addRent(){const r={id:uid(),car:$('#c').value,client:$('#cl').value.trim(),phone:$('#ph').value.trim(),start:$('#s').value,end:$('#e').value,daily:+$('#d').value,deposit:+$('#dp').value,paid:+$('#pd').value};
+ if(!r.client||!r.start||!r.end||r.end<=r.start||!r.daily)return alert('Preencha cliente, datas válidas e diária.');
+ S.rents.push(r);save();tab='painel';draw();}
+
+function rel(){
+ const y=new Date().getFullYear();
+ $('#m').innerHTML=`<div class="card noprint"><b>Relatório para parceiros</b><br><label>Carro</label><select id="rc"><option value="">Todos</option>${S.cars.map(c=>`<option value="${c.id}">${esc(c.plate)} · ${esc(c.model)}</option>`).join('')}</select>
+ <div class="g2"><div><label>De</label><input id="rf" type="date" value="${y}-01-01"></div><div><label>Até</label><input id="rt" type="date" value="${y}-12-31"></div></div>
+ <button class="b" onclick="mkRel()">Gerar</button></div><div id="rr"></div>`;mkRel();}
+let lastRows=[];
+function mkRel(){const c=$('#rc').value,f=$('#rf').value,t=$('#rt').value;
+ const rs=S.rents.filter(r=>(!c||r.car===c)&&r.start<=t&&r.end>=f).sort((a,b)=>a.start.localeCompare(b.start));
+ lastRows=rs;
+ const T=rs.reduce((a,r)=>a+total(r),0),P=rs.reduce((a,r)=>a+r.paid,0),Dp=rs.reduce((a,r)=>a+r.deposit,0);
+ $('#rr').innerHTML=`<div class="card"><b>Relatório de alugueres</b> <small>${fd(f)} a ${fd(t)}${c?' · '+esc(car(c).plate):''}</small>
+ <div style="overflow:auto"><table><tr><th>Carro</th><th>Cliente</th><th>Saída</th><th>Entrada</th><th>Dias</th><th>Diária</th><th>Total</th><th>Pago</th><th>Caução</th></tr>
+ ${rs.map(r=>`<tr><td>${esc(car(r.car)?.plate)}</td><td>${esc(r.client)}</td><td>${fd(r.start)}</td><td>${fd(r.end)}</td><td>${days(r)}</td><td>${eur(r.daily)}</td><td>${eur(total(r))}</td><td>${eur(r.paid)}</td><td>${eur(r.deposit)}</td></tr>`).join('')}
+ <tr><th colspan="6">Total (${rs.length} alugueres)</th><th>${eur(T)}</th><th>${eur(P)}</th><th>${eur(Dp)}</th></tr></table></div></div>
+ <div class="noprint"><button class="b" onclick="print()">Imprimir / Guardar PDF</button> <button class="b g" onclick="csv()">Exportar Excel (CSV)</button></div>`;}
+function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+ const L=[['Carro','Cliente','Saída','Entrada','Dias','Diária','Total','Pago','Caução'].map(q).join(';')];
+ lastRows.forEach(r=>L.push([car(r.car)?.plate,r.client,r.start,r.end,days(r),r.daily,total(r),r.paid,r.deposit].map(q).join(';')));
+ dl('relatorio-alugueres.csv','﻿'+L.join('\r\n'),'text/csv')}
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+draw();notify();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();notify()}});
+</script></body></html>
