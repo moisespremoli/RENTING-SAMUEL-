@@ -127,6 +127,21 @@ dialog.wide{width:min(1080px,96vw)}
  table.rt td:not([data-l])::before{content:none}
  tr.click:hover td{background:none}
 }
+
+/* barras contínuas */
+.cb{display:none}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:auto;padding-bottom:6px;min-height:92px;border-bottom:1px solid #ececE8;background-image:linear-gradient(to right,#ececE8 1px,transparent 1px);background-size:calc(100%/7) 100%;align-content:start}
+.wk:last-child{border-bottom:0}
+.wd{grid-row:1;background:none;border:0;padding:5px 6px;text-align:left;cursor:pointer;font:inherit;color:var(--text);min-height:30px}.wd b{font-size:13px;font-weight:700}.wd.o{color:#b0b0aa;background:rgba(0,0,0,.025)}
+.wd.td b{background:var(--sig);color:#000;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}.wd.sel{background:#fffbe9;box-shadow:inset 0 -3px var(--black)}
+.wb{height:24px;margin:2px 3px;padding:0 8px;background:var(--c);color:#fff;border:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;cursor:pointer;font:inherit;font-size:12px;text-align:left;border-radius:0}
+.wb.cs{border-top-left-radius:12px;border-bottom-left-radius:12px;margin-left:5px}.wb.ce{border-top-right-radius:12px;border-bottom-right-radius:12px;margin-right:5px}
+.wb:not(.cs){margin-left:0;clip-path:none}.wb:not(.ce){margin-right:0}
+.wb b{font-weight:800;letter-spacing:.02em}.wb span{overflow:hidden;text-overflow:ellipsis;opacity:.95}
+.wb.x{opacity:.45}.wb.d{box-shadow:0 0 0 2px var(--crit)}.wb.w{box-shadow:0 0 0 2px #ffc400}
+.wb:hover{filter:brightness(1.15)}
+.lg{display:inline-flex;align-items:center;gap:6px}.lg i{width:18px;height:10px;border-radius:5px;display:inline-block}.lg i.lx{background:#999;opacity:.45}.lg i.ld{background:#fff;box-shadow:inset 0 0 0 2px var(--crit)}.lg i.lw{background:#fff;box-shadow:inset 0 0 0 2px #ffc400}
+@media(max-width:960px){.wk{min-height:70px}.wd{padding:4px 3px;min-height:26px;text-align:center}.wd b{font-size:12px}.wb{height:20px;padding:0 6px;font-size:10px;gap:4px;margin:2px 2px}.wb.cs{margin-left:3px}.wb.ce{margin-right:3px}.wb.sp1 span,.wb.sp2 span{display:none}.wb b{overflow:hidden;text-overflow:ellipsis;min-width:0}.wb:not(.sp1) b{flex:none}.wb.sp1{padding:0 3px}.wb.sp1 b{font-size:9px;letter-spacing:0}.calh h2{font-size:15px;white-space:nowrap}}
 @media print{aside,.top .b,.noprint,.top>div{display:none!important}.app{display:block}body{background:#fff}.card{border:0}}
 </style></head><body>
 
@@ -483,24 +498,31 @@ function timeline(){const N=42,st=add(today(),-7),en=add(st,N);
 let calM=null,calD=null,calMode='mes';
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],DIAS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
 const chipCls=cl=>cl==='d'?'d':cl==='w'?'w':cl==='s'?'r':cl==='x'?'x':'';
+const CCOL=['#1f4e79','#b5472a','#2e7d4f','#7b3f98','#9a6b00','#00796b','#c2185b','#455a64','#5d4037','#3949ab'];
+const carCol=id=>CCOL[Math.max(0,S.cars.findIndex(c=>c.id===id))%CCOL.length];
 function calendario(){
  const t=today();if(!calM)calM=t.slice(0,7)+'-01';if(!calD)calD=t;
  const tabs=`<div class="tabs"><button data-a="calmode" data-id="mes" class="${calMode==='mes'?'on':''}">Mês</button><button data-a="calmode" data-id="linha" class="${calMode==='linha'?'on':''}">Carros</button></div>`;
  if(calMode==='linha')return tabs+timeline();
- const y=+calM.slice(0,4),m=+calM.slice(5,7)-1,off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),n=Math.ceil((off+dim)/7)*7,s0=add(calM,-off);
- const on=d=>S.rents.filter(r=>r.start<=d&&d<=r.end&&car(r.car));
- let cells='';
- for(let i=0;i<n;i++){const d=add(s0,i),L=on(d),oth=d.slice(0,7)!==calM.slice(0,7);
-  const chips=L.slice(0,3).map(r=>`<i class="ch ${chipCls(statusOf(r)[1])}">${esc(car(r.car).plate)}</i>`).join('')+(L.length>3?`<i class="more">+${L.length-3}</i>`:'');
-  cells+=`<button class="cd${oth?' o':''}${d===t?' td':''}${d===calD?' sel':''}" data-a="calday" data-id="${d}"><b>${+d.slice(8)}</b><span class="cch">${chips}</span></button>`}
- const L=on(calD),dt=D(calD);
+ const y=+calM.slice(0,4),m=+calM.slice(5,7)-1,off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),weeks=Math.ceil((off+dim)/7),s0=add(calM,-off);
+ const rs=S.rents.filter(r=>car(r.car));
+ let grid='';
+ for(let w=0;w<weeks;w++){const ws=add(s0,w*7),we=add(ws,6);
+  const segs=rs.filter(r=>r.start<=we&&r.end>=ws).sort((x,z)=>x.start.localeCompare(z.start)||z.end.localeCompare(x.end));
+  const lanes=[];let bars='';
+  segs.forEach(r=>{const a0=r.start<ws?ws:r.start,b0=r.end>we?we:r.end;let l=lanes.findIndex(e=>e<a0);if(l<0){l=lanes.length;lanes.push('')}lanes[l]=b0;
+   const c=car(r.car),[,cl]=statusOf(r),c1=diff(ws,a0)+1,c2=diff(ws,b0)+2;
+   bars+=`<button class="wb sp${c2-c1}${r.start>=ws?' cs':''}${r.end<=we?' ce':''}${r.closed?' x':''}${cl==='d'?' d':cl==='w'?' w':''}" style="grid-row:${l+2};grid-column:${c1}/${c2};--c:${carCol(r.car)}" data-a="detail" data-id="${r.id}" title="${esc(c.plate+' · '+r.client+' · '+fd(r.start)+' a '+fd(r.end))}"><b>${esc(c.plate)}</b><span>${esc(r.client)}</span></button>`});
+  let nums='';for(let i=0;i<7;i++){const d=add(ws,i);nums+=`<button class="wd${d.slice(0,7)!==calM.slice(0,7)?' o':''}${d===t?' td':''}${d===calD?' sel':''}" style="grid-column:${i+1}" data-a="calday" data-id="${d}"><b>${+d.slice(8)}</b></button>`}
+  grid+=`<div class="wk">${nums}${bars}</div>`}
+ const on=d=>rs.filter(r=>r.start<=d&&d<=r.end),L=on(calD),dt=D(calD);
  const grp=[['Saídas',L.filter(r=>r.start===calD)],['Entregas',L.filter(r=>r.end===calD&&r.start!==calD)],['Em curso',L.filter(r=>r.start<calD&&r.end>calD)]];
- const row=r=>{const c=car(r.car),[s,cl]=statusOf(r);return`<button class="ag ${chipCls(cl)}" data-a="detail" data-id="${r.id}"><div><b>${esc(c.plate)}</b> · ${esc(c.model)}<small>${esc(r.client)} · ${fd(r.start)} → ${fd(r.end)}</small></div><span class="pill ${cl}">${s}</span></button>`};
+ const row=r=>{const c=car(r.car),[s,cl]=statusOf(r);return`<button class="ag" style="border-left-color:${carCol(r.car)}" data-a="detail" data-id="${r.id}"><div><b>${esc(c.plate)}</b> · ${esc(c.model)}<small>${esc(r.client)} · ${fd(r.start)} → ${fd(r.end)}</small></div><span class="pill ${cl}">${s}</span></button>`};
  const free=S.cars.filter(c=>!L.some(r=>r.car===c.id));
  const ag=grp.filter(g=>g[1].length).map(g=>`<h3>${g[0]} <em>${g[1].length}</em></h3>${g[1].map(row).join('')}`).join('')||'<p class="mut">Nenhum aluguer neste dia.</p>';
  return tabs+`<div class="card cal"><div class="calh"><button class="b sec sm" data-a="calprev" aria-label="Mês anterior">‹</button><h2>${MESES[m]} ${y}</h2><button class="b sec sm" data-a="calnext" aria-label="Mês seguinte">›</button><button class="b sec sm" data-a="caltoday">Hoje</button></div>
- <div class="cg"><div class="cw">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cb">${cells}</div></div>
- <div class="leg"><i class="ch"></i>Ativo <i class="ch w"></i>Termina amanhã <i class="ch d"></i>Termina hoje/atrasado <i class="ch r"></i>Reservado <i class="ch x"></i>Terminado</div></div>
+ <div class="cg"><div class="cw">${['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(x=>`<span>${x}</span>`).join('')}</div>${grid}</div>
+ <div class="leg">${S.cars.map(c=>`<span class="lg"><i style="background:${carCol(c.id)}"></i>${esc(c.plate)}</span>`).join('')}<span class="lg"><i class="lx"></i>Terminado</span><span class="lg"><i class="ld"></i>Termina hoje/atrasado</span><span class="lg"><i class="lw"></i>Termina amanhã</span></div></div>
  <div class="card"><h2>${DIAS[(dt.getDay()+6)%7]}, ${fd(calD)}${calD===t?' · hoje':''}</h2>${ag}${free.length?`<h3>Carros livres <em>${free.length}</em></h3><p class="mut" style="margin:0">${free.map(c=>esc(c.plate+' '+c.model)).join(' · ')}</p>`:''}${S.cars.length?`<div style="margin-top:14px"><button class="b sig sm" data-a="newrentday" data-id="${calD}">+ Novo aluguer a partir deste dia</button></div>`:''}</div>`}
 
 function alugueres(){const t=q.toLowerCase();
