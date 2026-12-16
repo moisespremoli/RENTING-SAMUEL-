@@ -454,12 +454,18 @@ function inspect(rid,phase){
   $$('#i_ph [data-rm]').forEach(b=>b.onclick=()=>{const q=b.dataset.rm;I.photos=I.photos.filter(x=>x!==q);if(added.includes(q)){delPhoto(q);added.splice(added.indexOf(q),1)}else removed.push(q);phs()})};
  const pt=e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[Math.round(q.x),Math.round(q.y)]};
  let cur=null;
- svg.addEventListener('pointerdown',e=>{e.preventDefault();const [x,y]=pt(e);
-  if(mode==='pin'){I.pins.push({x,y,n:''});hist.push('p');drawMarks();pins(true)}
-  else{cur=[[x,y]];I.strokes.push(cur);hist.push('s');svg.setPointerCapture(e.pointerId)}});
+ let tap=null;const small=()=>matchMedia('(max-width:700px)').matches;
+ const ta=()=>{svg.style.touchAction=mode==='pin'?'pan-y pinch-zoom':'none'};
+ svg.addEventListener('pointerdown',e=>{
+  if(mode==='pin'){tap={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId};return}
+  e.preventDefault();const [x,y]=pt(e);cur=[[x,y]];I.strokes.push(cur);hist.push('s');svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointerup',e=>{if(mode!=='pin'||!tap||tap.id!==e.pointerId)return;const k=tap;tap=null;
+  if(Math.hypot(e.clientX-k.x,e.clientY-k.y)>10||Date.now()-k.t>600)return;
+  const [x,y]=pt(e);I.pins.push({x,y,n:''});hist.push('p');drawMarks();pins(!small())});
+ svg.addEventListener('pointercancel',()=>{tap=null});
  svg.addEventListener('pointermove',e=>{if(!cur)return;const [x,y]=pt(e),l=cur[cur.length-1];if(Math.hypot(x-l[0],y-l[1])>3){cur.push([x,y]);drawMarks()}});
  const endS=()=>{if(cur&&cur.length<2){I.strokes.pop();hist.pop();drawMarks()}cur=null};svg.addEventListener('pointerup',endS);svg.addEventListener('pointercancel',endS);
- const setMode=m=>{mode=m;$('#m_pin').classList.toggle('on',m==='pin');$('#m_draw').classList.toggle('on',m==='draw');$('#m_draw').classList.toggle('draw',m==='draw')};
+ const setMode=m=>{mode=m;ta();$('#m_pin').classList.toggle('on',m==='pin');$('#m_draw').classList.toggle('on',m==='draw');$('#m_draw').classList.toggle('draw',m==='draw')};
  $('#m_pin').onclick=()=>setMode('pin');$('#m_draw').onclick=()=>setMode('draw');
  $('#m_undo').onclick=()=>{const h=hist.pop();if(h==='p'){I.pins.pop();pins()}else if(h==='s')I.strokes.pop();drawMarks()};
  const cleanup=()=>added.forEach(delPhoto);
@@ -471,7 +477,7 @@ function inspect(rid,phase){
   I.strokes=I.strokes.filter(x=>x.length>1);r.insp[phase]=I;
   if(phase==='out'&&I.km)r.kmOut=I.km;if(phase==='in'&&I.km){r.kmIn=I.km;if(c)c.km=I.km}
   removed.forEach(delPhoto);save();render();detail(rid)};
- drawMarks();pins();phs();
+ ta();drawMarks();pins();phs();
  const pad=(id,key)=>{const cv=$('#'+id),x=cv.getContext('2d');x.lineWidth=3.2;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#111';
   if(I[key]){const im=new Image();im.onload=()=>x.drawImage(im,0,0,cv.width,cv.height);im.src=I[key]}
   let dn=false;const pt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
