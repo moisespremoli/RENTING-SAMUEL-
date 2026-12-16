@@ -29,7 +29,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px;borde
 <script>
 const K='alugueres_v1';
 let S=JSON.parse(localStorage.getItem(K)||'{"cars":[],"rents":[]}');
-const save=()=>localStorage.setItem(K,JSON.stringify(S));
+let PW=localStorage.getItem('alug_pw')||'',synced={},online=true;
+const flat=()=>{const m={};S.cars.forEach(c=>m['cars/'+c.id]=JSON.stringify(c));S.rents.forEach(r=>m['rents/'+r.id]=JSON.stringify(r));return m};
+const api=(m,u,b)=>fetch('/api/'+u,{method:m,headers:{'x-pass':PW,'content-type':'application/json'},body:b}).then(r=>{if(r.status===401){askPw();throw 0}if(!r.ok)throw 0;return r.json()});
+function askPw(){const p=prompt('Palavra-passe da app:');if(p){PW=p;localStorage.setItem('alug_pw',p);pull()}}
+let pushing=Promise.resolve();
+function save(){localStorage.setItem(K,JSON.stringify(S));
+ pushing=pushing.then(async()=>{const now=flat();try{
+  for(const k in now)if(synced[k]!==now[k])await api('PUT',k,now[k]);
+  for(const k in synced)if(!(k in now))await api('DELETE',k);
+  synced=now;setOnline(true)}catch(e){setOnline(false)}})}
+function setOnline(v){online=v;const h=$('header');if(h)h.dataset.s=v?'':' ⚠ sem ligação (a guardar só neste aparelho)';h.textContent='🚗 Alugueres'+(v?'':h.dataset.s)}
+async function pull(){try{const d=await api('GET','state');
+  if(!d.cars.length&&!d.rents.length&&(S.cars.length||S.rents.length)){synced={};save()} // migra dados locais para o servidor
+  else{S=d;localStorage.setItem(K,JSON.stringify(S));synced=flat()}
+  setOnline(true);if(tab==='painel')draw();notify()}catch(e){if(e!==0)setOnline(false)}}
 const $=s=>document.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>new Date().toISOString().slice(0,10);
@@ -155,6 +169,6 @@ function csv(){const q=v=>`"${String(v).replace(/"/g,'""')}"`;
  dl('relatorio-alugueres.csv','﻿'+L.join('\r\n'),'text/csv')}
 
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-draw();notify();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();notify()}});
+draw();pull();setInterval(()=>{if(!document.hidden&&!document.querySelector('input:focus,textarea:focus,select:focus'))pull()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 </script></body></html>

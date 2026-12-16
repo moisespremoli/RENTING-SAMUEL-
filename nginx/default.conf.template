@@ -1,6 +1,0 @@
-server {
-  listen ${PORT};
-  root /usr/share/nginx/html;
-  index index.html;
-  location = /sw.js { add_header Cache-Control "no-cache"; }
-}

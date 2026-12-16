@@ -1,4 +1,7 @@
-FROM nginx:alpine
-ENV PORT=8080
-COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
-COPY index.html manifest.json icon.svg sw.js /usr/share/nginx/html/
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json ./
+RUN npm install --omit=dev
+COPY server.js ./
+COPY public ./public
+CMD ["node","server.js"]
