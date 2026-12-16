@@ -693,7 +693,10 @@ function definicoes(){const s=SET(),v=(k,d='')=>esc(s[k]??d),ck=(k,d=true)=>(s[k
  <div><label for="s_phone">Telefone</label><input id="s_phone" type="tel" value="${v('phone')}"></div><div><label for="s_email">Email de contacto</label><input id="s_email" type="email" value="${v('email')}"></div>
  <div class="full"><label for="s_address">Morada</label><input id="s_address" value="${v('address')}"></div></div>
  <h2 style="margin-top:10px">Avisos automáticos</h2><p class="mut" style="margin-top:0">Enviados pelo servidor, mesmo com o painel fechado. Aviso 1 dia antes do fim de cada aluguer, e também nesse dia.</p>
- <div class="fields"><div class="full"><label class="chk"><input type="checkbox" id="s_chEmail" ${ck('chEmail',false)}>Enviar por email</label></div>
+ <div class="fields"><div class="full"><label class="chk"><input type="checkbox" id="s_chTelegram" ${ck('chTelegram',false)}>Enviar por Telegram (recomendado: grátis e instantâneo)</label></div>
+ <div><label for="s_tgToken">Token do bot Telegram</label><input id="s_tgToken" value="${v('tgToken')}" autocomplete="off"></div><div><label for="s_tgChat">O seu ID de chat Telegram</label><input id="s_tgChat" value="${v('tgChat')}" autocomplete="off"></div>
+ <div class="full hint">Como ligar (2 minutos): no Telegram, procure <b>@BotFather</b>, envie <b>/newbot</b>, escolha um nome e copie o <b>token</b> que ele devolve. Depois abra o seu novo bot e envie-lhe <b>/start</b>. Para saber o seu ID, procure <b>@userinfobot</b> e envie-lhe uma mensagem: ele responde com o seu <b>Id</b>. Cole os dois aqui e carregue em "Enviar aviso de teste".</div>
+ <div class="full"><label class="chk"><input type="checkbox" id="s_chEmail" ${ck('chEmail',false)}>Enviar por email</label></div>
  <div class="full"><label for="s_notifyEmail">O seu email para receber avisos</label><input id="s_notifyEmail" type="email" value="${v('notifyEmail')}"></div>
  <div class="full"><label class="chk"><input type="checkbox" id="s_chWhats" ${ck('chWhats',false)}>Enviar por WhatsApp</label></div>
  <div><label for="s_callmebotPhone">O seu número WhatsApp (ex: 351912345678)</label><input id="s_callmebotPhone" value="${v('callmebotPhone')}"></div><div><label for="s_callmebotKey">Chave CallMeBot</label><input id="s_callmebotKey" value="${v('callmebotKey')}"></div>
