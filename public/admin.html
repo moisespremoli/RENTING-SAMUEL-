@@ -412,7 +412,7 @@ function carForm(id){const c=id?car(id):{};let ph=[...(c.photos||[])];const adde
  const phHtml=()=>`<label>Fotografias (a primeira é a capa)</label><div class="phs">${ph.map((p,i)=>`<div class="t"><img src="/photo/${p}" alt=""><button type="button" data-rm="${p}" aria-label="Remover foto">✕</button>${i?`<button type="button" data-cover="${p}" style="left:2px;right:auto;width:auto;padding:0 6px;font-size:10px" title="Tornar capa">Capa</button>`:'<span class="cv">CAPA</span>'}</div>`).join('')}<label class="add"><input type="file" id="ph_in" accept="image/*" multiple>+ Adicionar<br>fotos</label></div><div id="ph_st" class="mut" style="margin-bottom:10px"></div>`;
  form(id?'Editar carro':'Novo carro',[
   {id:'brandbox',type:'html',html:`<label>Marca <small style="text-transform:none;letter-spacing:0">(escolha o logo)</small></label><input id="bq" type="search" placeholder="Procurar marca…" autocomplete="off" style="margin-bottom:6px"><div id="bpick" class="bgrid"></div><input type="hidden" id="f_brand" value="${esc(c.brand||'')}">`},
-  {id:'plate',label:'Matrícula',value:c.plate||'',h:1},{id:'mdl',label:'Modelo (ex.: Golf, Clio, Série 3)',value:mdlOf(c),h:1,list:'dl_models'},{id:'dlm',type:'html',html:'<datalist id="dl_models"></datalist><datalist id="dl_colors">'+Object.keys(COLORS).map(x=>'<option value="'+x+'">').join('')+'</datalist>'},{id:'color',label:'Cor',value:c.color||'',h:1,list:'dl_colors'},
+  {id:'plate',label:'Matrícula',value:c.plate||'',h:1},{id:'mdl',label:'Modelo (ex.: Golf, Clio, Série 3)',value:mdlOf(c),h:1,list:'dl_models'},{id:'dlm',type:'html',html:'<datalist id="dl_models"></datalist><datalist id="dl_colors">'+Object.keys(COLORS).map(x=>'<option value="'+x+'">').join('')+'</datalist>'},{id:'color',label:'Cor',value:c.color||'',h:1,list:'dl_colors'},{type:'html',html:'<button type="button" class="b sec" id="gp_go">🔎 Procurar foto deste carro (marca, modelo e cor)</button> <small id="gp_st" class="mut"></small><div id="gp_res" class="phs" style="margin-top:8px"></div>'},
   {id:'category',label:'Categoria (ex: Citadino, SUV)',value:c.category||'',h:1},{id:'year',label:'Ano',type:'number',value:c.year||'',h:1},
   {id:'seats',label:'Lugares',type:'number',value:c.seats||5,h:1},{id:'km',label:'Quilómetros atuais',type:'number',value:c.km||'',h:1},
   {id:'trans',label:'Caixa',type:'select',value:c.trans||'Manual',options:[['Manual','Manual'],['Automática','Automática']],h:1},{id:'fuel',label:'Combustível',type:'select',value:c.fuel||'Gasóleo',options:['Gasóleo','Gasolina','Híbrido','Elétrico','GPL'].map(x=>[x,x]),h:1},
@@ -428,6 +428,15 @@ function carForm(id){const c=id?car(id):{};let ph=[...(c.photos||[])];const adde
    $$('#bpick [data-b]').forEach(el=>el.onclick=()=>{$('#f_brand').value=$('#f_brand').value===el.dataset.b?'':el.dataset.b;models();brandUI()})};
   const models=()=>{const cb=$('#f_brand').value,b=brandOf(cb),own=S.cars.filter(x=>x.brand===cb&&mdlOf(x)).map(mdlOf);$('#dl_models').innerHTML=[...new Set([...(b?b.m:[]),...own])].map(m=>`<option value="${esc(m)}">`).join('')};
   $('#bq').oninput=brandUI;brandUI();models();
+  $('#gp_go').onclick=async()=>{const st=$('#gp_st'),res=$('#gp_res'),b=$('#f_brand').value.trim(),m=$('#f_mdl').value.trim(),co=$('#f_color').value.trim();
+   if(!b&&!m){st.textContent='Escolha primeiro a marca e o modelo.';return}
+   st.textContent='A procurar…';res.innerHTML='';
+   try{const L=await commonsPhotos(b,m,co,6);
+    if(!L.length){st.textContent='Não encontrei fotos para este carro. Pode tirar as suas e juntá-las abaixo.';return}
+    st.textContent='Toque na foto que mais se parece com o seu carro'+(co?' (cor '+co+')':'')+'. Fica como capa.';
+    res.innerHTML=L.map((x,i)=>`<div class="t" style="cursor:pointer" data-gi="${i}" title="${esc(x.title)}"><img src="${x.t}" alt=""></div>`).join('');
+    $$('#gp_res [data-gi]').forEach(el=>el.onclick=async()=>{st.textContent='A guardar a foto…';try{const bl=await (await fetch(L[+el.dataset.gi].t)).blob(),id=await upPhoto(await sh(bl));ph.unshift(id);added.push(id);redraw();res.innerHTML='';st.textContent='Foto guardada como capa.'}catch{st.textContent='Não consegui guardar essa foto. Tente outra ou carregue a sua.'}})
+   }catch{st.textContent='Não consegui procurar agora (sem ligação à Wikimedia). Pode carregar as suas fotos abaixo.'}};
   const redraw=()=>{$('#phw').innerHTML=phHtml();wire()};
   const wire=()=>{
    $('#ph_in').onchange=async e=>{const fs=[...e.target.files],st=$('#ph_st');for(let i=0;i<fs.length;i++){st.textContent=`A carregar foto ${i+1} de ${fs.length}…`;try{const pid=await upPhoto(await sh(fs[i]));ph.push(pid);added.push(pid)}catch{st.textContent='Falhou o carregamento de uma foto.';return}}redraw()};
@@ -449,12 +458,23 @@ const COLORS={Branco:'#ffffff',Preto:'#111111',Cinzento:'#8d8d8d',Prateado:'#c4c
 const cdot=n=>{if(!n)return'';const k=Object.keys(COLORS).find(x=>x.toLowerCase()===String(n).trim().toLowerCase());return k?`<i class="cdot" style="background:${COLORS[k]}" title="${esc(n)}"></i>`:''};
 const clone=o=>JSON.parse(JSON.stringify(o||null));
 let GP={};try{GP=JSON.parse(localStorage.getItem('gp_cache')||'{}')}catch{}
-const gpKey=c=>((c.brand||'')+' '+(c.mdl!=null?c.mdl:String(c.model||'').replace(new RegExp('^'+(c.brand||'§§'),'i'),'').trim())).trim();
+const gpKey=c=>{const m=(c.brand||'')+' '+(c.mdl!=null?c.mdl:String(c.model||'').replace(new RegExp('^'+(c.brand||'§§'),'i'),'').trim());return m.trim()+(c.color?'|'+c.color:'')};
+const COLEN={Branco:'white',Preto:'black',Cinzento:'grey',Prateado:'silver',Azul:'blue','Azul escuro':'dark blue','Azul claro':'light blue',Vermelho:'red',Bordeaux:'burgundy',Verde:'green',Amarelo:'yellow',Laranja:'orange',Castanho:'brown',Bege:'beige',Dourado:'gold',Roxo:'purple',Rosa:'pink'};
+const colEN=n=>{const k=Object.keys(COLEN).find(x=>x.toLowerCase()===String(n||'').trim().toLowerCase());return k?COLEN[k]:''};
+const normT=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+async function commonsPhotos(brand,mdl,color,n){const q=[brand,mdl,colEN(color)].filter(Boolean).join(' ').replace(/Classe /i,'Class ').replace(/Série /i,'Series ');
+ const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=20&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*');if(!r.ok)throw 0;
+ const d=await r.json(),w=normT(mdl||brand).split(/\s+/).slice(-1)[0];
+ return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(x=>x.imageinfo&&x.imageinfo[0]&&x.imageinfo[0].mime==='image/jpeg'&&x.imageinfo[0].thumburl&&normT(x.title).includes(w)).slice(0,n||6).map(x=>({t:x.imageinfo[0].thumburl,title:x.title}))}
 const carImg=c=>c.photos&&c.photos[0]?'/photo/'+c.photos[0]:(GP[gpKey(c)]||'');
 const carThumb=(c,cls)=>{const u=carImg(c);return`<div class="cth ${cls||''}" data-gk="${c.photos&&c.photos[0]?'':esc(gpKey(c))}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="cph">${c.brand?blogo(c.brand,1):'🚗'}</span>`}</div>`};
 const gpBusy=new Set();
-async function genPhoto(k){if(!k||k in GP||gpBusy.has(k)||!/\s/.test(k))return;gpBusy.add(k);
- try{const sp=k.replace(/Classe /i,'Class ').replace(/Série /i,'Series ');
+async function genPhoto(k){if(!k||k in GP||gpBusy.has(k)||!/\s/.test(k.split('|')[0]))return;gpBusy.add(k);
+ try{const [mk,col]=k.split('|');let hit0=null;
+  if(col){try{const L=await commonsPhotos(mk.split(' ')[0],mk.split(' ').slice(1).join(' ')||mk,col,1);if(L[0])hit0=L[0].t}catch{}}
+  if(hit0){GP[k]=hit0;try{localStorage.setItem('gp_cache',JSON.stringify(GP))}catch{}
+   document.querySelectorAll('.cth[data-gk],.gph[data-gk]').forEach(el=>{if(el.dataset.gk===k&&!el.querySelector('img'))el.innerHTML=`<img src="${hit0}" alt="" loading="lazy" onerror="this.remove()">`+(el.classList.contains('gph')?'<i>Foto ilustrativa</i>':'')});return}
+  const sp=mk.replace(/Classe /i,'Class ').replace(/Série /i,'Series ');
   const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(sp+' car')+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*');
   if(!r.ok)throw 0;const d=await r.json(),pg=Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index);
   const w=sp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).slice(-1)[0];
