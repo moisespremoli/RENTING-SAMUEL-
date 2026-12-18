@@ -86,6 +86,12 @@ dialog.wide{width:min(1080px,96vw)}
 .bchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.bchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;padding:6px 12px 6px 8px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--text)}.bchip:hover{background:#fff8d6}.bchip.on{background:#111;color:#fff;border-color:#111}.bchip.on .bl{filter:invert(1)}.bchip em{font-style:normal;opacity:.6;font-weight:600}
 .cc .cb h3{display:flex;align-items:center;gap:8px}.cc .cb h3 .bl{flex:none}
 .cdmg{display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:16px;align-items:start;margin:6px 0 14px}@media(max-width:700px){.cdmg{grid-template-columns:1fr}}
+.cth{width:64px;height:46px;flex:none;background:#e6e6e1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.cth img{width:100%;height:100%;object-fit:cover;display:block}.cth .cph{opacity:.85}.cth.sm{width:52px;height:38px}.cth.lg{width:96px;height:68px}
+.cpk{border:1px solid var(--line);background:#fff;padding:8px;margin-bottom:12px}.cpk input{margin:0 0 8px}.cpk .bchips{margin:0 0 8px}
+.cpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:250px;overflow:auto}
+.cpi{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;padding:6px;cursor:pointer;font:inherit;color:var(--text);min-width:0}.cpi:hover{background:#fff8d6}.cpi.on{outline:2px solid #000;background:#fff8d6}
+.cpi .tx{display:flex;flex-direction:column;min-width:0;gap:1px}.cpi .tx b{font-size:13px}.cpi .tx span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpi .tx em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.cpi .tx em.f{color:#1a7f4b}.cpi .tx em.o{color:#a05a00}
+.gph{position:absolute;inset:0;display:grid;place-items:center}.gph img{position:absolute;inset:0}.gph i{position:absolute;right:6px;bottom:6px;background:#000a;color:#fff;font-style:normal;font-size:10px;padding:2px 6px;letter-spacing:.04em}.rcell{display:flex;gap:10px;align-items:center}.pchips{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 14px}.pchip{border:1px solid var(--line);background:#fff;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--text)}.pchip:hover{background:#fff8d6}.pchip.on{background:#111;color:#fff;border-color:#111}.pchip small{font-weight:600;opacity:.7;margin-left:4px}
 .dl{margin:6px 0;padding-left:18px}.items{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .bigb{padding:12px 18px;font-size:14px}.tabs button.on.draw{background:var(--crit);border-color:var(--crit)}
 @media(max-width:960px){.insp,.insum{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}.brand,aside .foot{display:none}aside button.nav{white-space:nowrap}main{padding:18px 14px 50px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.fields{grid-template-columns:1fr}.tabs input{width:100%;margin:6px 0 0}}
@@ -285,6 +291,7 @@ function form(title,fields,ok,okLabel,setup){
  $('#dt').textContent=title;$('#dok').textContent=okLabel||'Guardar';
  $('#dfields').innerHTML=fields.map(f=>{const id='f_'+f.id,v=f.value??'',w=f.h?'':'full';
   if(f.type==='html')return`<div class="full">${f.html}</div>`;
+  if(f.type==='hidden')return`<input type="hidden" id="${id}" value="${esc(v)}">`;
   if(f.type==='hint')return`<div class="full hint" id="${id}" ${f.value?'':'hidden'}>${f.value||''}</div>`;
   if(f.type==='checkbox')return`<div class="full"><label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}>${f.label}</label></div>`;
   if(f.type==='select')return`<div class="${w}"><label for="${id}">${f.label}</label><select id="${id}">${f.options.map(o=>`<option value="${esc(o[0])}" ${String(o[0])===String(v)?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
@@ -306,7 +313,7 @@ function rentForm(pre={},editId){
  const e=editId?rent(editId):null,cid=e?.car||pre.car||S.cars[0].id;
  const names=[...new Set(S.rents.map(r=>r.client))];
  form(e?'Editar aluguer':'Novo aluguer',[
-  {id:'car',label:'Carro',type:'select',value:cid,options:S.cars.map(c=>[c.id,label(c)+(busy(c.id)?' (alugado agora)':'')])},
+  {id:'car',type:'hidden',value:cid},{type:'html',html:'<label>Carro <small style="text-transform:none;letter-spacing:0">(procure por marca ou matrícula)</small></label><div id="cpk" class="cpk"></div>'},
   {id:'client',label:'Cliente',value:e?.client||pre.client||'',h:1,list:'cl'},{id:'phone',label:'Telemóvel',type:'tel',value:e?.phone||pre.phone||'',h:1},
   {id:'email',label:'Email (para avisos ao cliente)',type:'email',value:e?.email||pre.email||'',h:1},{id:'nif',label:'NIF',value:e?.nif||'',h:1},
   {id:'license',label:'Carta de condução (nº)',value:e?.license||'',h:1},{id:'kmOut',label:'Km à saída',type:'number',value:e?.kmOut||car(cid)?.km||'',h:1},
@@ -325,6 +332,18 @@ function rentForm(pre={},editId){
   else{S.rents.push({id:uid(),...f,end:o.end,ext:[],pays:o.paid>0?[{id:uid(),date:today(),amount:o.paid,method:o.method}]:[],created:new Date().toISOString()});view='alugueres';window._openIn=S.rents[S.rents.length-1].id}
   },e?'Guardar':'Registar aluguer',
  ()=>{
+  let pb='',pq='';
+  const cpk=()=>{const cur=$('#f_car').value,t=pq.trim().toLowerCase(),m={};S.cars.forEach(c=>{const k=c.brand||'__';m[k]=(m[k]||0)+1});
+   const ks=Object.keys(m).filter(k=>k!=='__').sort((a,b)=>a.localeCompare(b));
+   const L=S.cars.filter(c=>(!pb||(pb==='__'?!c.brand:c.brand===pb))&&(!t||(c.plate+' '+c.model+' '+(c.brand||'')).toLowerCase().includes(t)));
+   $('#cpk').innerHTML=(S.cars.length>5?`<input id="cpq" type="search" placeholder="Procurar marca, matrícula ou modelo…" value="${esc(pq)}" autocomplete="off">`:'')+
+    (ks.length>1?`<div class="bchips"><button type="button" class="bchip${!pb?' on':''}" data-pb="">Todas <em>${S.cars.length}</em></button>${ks.map(k=>`<button type="button" class="bchip${pb===k?' on':''}" data-pb="${esc(k)}">${blogo(k,1)}${esc(k)} <em>${m[k]}</em></button>`).join('')}${m.__?`<button type="button" class="bchip${pb==='__'?' on':''}" data-pb="__">Sem marca <em>${m.__}</em></button>`:''}</div>`:'')+
+    `<div class="cpl">${L.length?L.map(c=>`<button type="button" class="cpi${c.id===cur?' on':''}" data-pc="${c.id}">${carThumb(c,'sm')}<span class="tx"><b>${esc(c.plate)}</b><span>${esc(c.model)||'Sem modelo'}</span><em class="${busy(c.id)?'o':'f'}">${busy(c.id)?'Alugado agora':'Livre'}</em></span></button>`).join(''):'<p class="mut" style="margin:6px">Nenhum carro corresponde.</p>'}</div>`;
+   $$('#cpk [data-pb]').forEach(el=>el.onclick=()=>{pb=el.dataset.pb;cpk()});
+   $$('#cpk [data-pc]').forEach(el=>el.onclick=()=>{$('#f_car').value=el.dataset.pc;$('#f_car').dispatchEvent(new Event('change'));cpk()});
+   const qi=$('#cpq');if(qi)qi.oninput=ev=>{pq=ev.target.value;const pos=ev.target.selectionStart;cpk();const n=$('#cpq');n.focus();n.setSelectionRange(pos,pos)};
+   fillGP();const on=$('#cpk .cpi.on');if(on&&on.scrollIntoView&&!window._cpkd){window._cpkd=1;on.scrollIntoView({block:'nearest'})}};
+  window._cpkd=0;{const c0=car(cid);if(c0&&c0.brand&&S.cars.filter(x=>x.brand===c0.brand).length>1&&S.cars.length>5)pb=c0.brand}cpk();
   const g=i=>$('#f_'+i),quote=()=>{const c=car(g('car').value),n=diff(g('start').value,g('end').value);
    if(n>0&&+g('daily').value)hint('q',`${n} ${n===1?'dia':'dias'} × ${eur(g('daily').value)} = <b>${eur(n*g('daily').value)}</b>`+(c&&rate(c,n)&&+g('daily').value!==rate(c,n)?` · tabela do carro: ${eur(rate(c,n))}/dia`:''));else hint('q','')};
   const auto=()=>{const c=car(g('car').value),n=diff(g('start').value,g('end').value);quote()};
@@ -427,6 +446,22 @@ const COL={S:'#222222',E:'#b3261e',P:'#9a9a94',R:'#6b7b8c'};
 const brandOf=n=>BRANDS.find(b=>b.n.toLowerCase()===String(n||'').toLowerCase());
 const blogo=(n,sm)=>{const b=brandOf(n);if(!n)return'';return b&&b.f?`<img class="bl${sm?' s':''}" src="/logos/${b.f}" alt="${esc(n)}" title="${esc(n)}" loading="lazy">`:`<span class="bmono${sm?' s':''}" title="${esc(n)}">${esc(String(n).trim().charAt(0).toUpperCase())}</span>`};
 const clone=o=>JSON.parse(JSON.stringify(o||null));
+let GP={};try{GP=JSON.parse(localStorage.getItem('gp_cache')||'{}')}catch{}
+const gpKey=c=>((c.brand||'')+' '+(c.mdl!=null?c.mdl:String(c.model||'').replace(new RegExp('^'+(c.brand||'§§'),'i'),'').trim())).trim();
+const carImg=c=>c.photos&&c.photos[0]?'/photo/'+c.photos[0]:(GP[gpKey(c)]||'');
+const carThumb=(c,cls)=>{const u=carImg(c);return`<div class="cth ${cls||''}" data-gk="${c.photos&&c.photos[0]?'':esc(gpKey(c))}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="cph">${c.brand?blogo(c.brand,1):'🚗'}</span>`}</div>`};
+const gpBusy=new Set();
+async function genPhoto(k){if(!k||k in GP||gpBusy.has(k)||!/\s/.test(k))return;gpBusy.add(k);
+ try{const sp=k.replace(/Classe /i,'Class ').replace(/Série /i,'Series ');
+  const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(sp+' car')+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*');
+  if(!r.ok)throw 0;const d=await r.json(),pg=Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index);
+  const w=sp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).slice(-1)[0];
+  const hit=pg.find(x=>x.thumbnail&&x.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(w));
+  GP[k]=hit?hit.thumbnail.source:'';
+  try{localStorage.setItem('gp_cache',JSON.stringify(GP))}catch{}
+  if(GP[k])document.querySelectorAll('.cth[data-gk],.gph[data-gk]').forEach(el=>{if(el.dataset.gk===k&&!el.querySelector('img')){el.innerHTML=`<img src="${GP[k]}" alt="" loading="lazy" onerror="this.remove()">`+(el.classList.contains('gph')?'<i>Foto ilustrativa</i>':'')}})
+ }catch{}finally{gpBusy.delete(k)}}
+const fillGP=()=>{[...new Set([...document.querySelectorAll('.cth[data-gk],.gph[data-gk]')].map(e=>e.dataset.gk).filter(Boolean))].slice(0,12).forEach(genPhoto)};
 const mdlOf=c=>c.mdl!=null?c.mdl:(c.brand&&c.model&&String(c.model).toLowerCase().startsWith(c.brand.toLowerCase())?String(c.model).slice(c.brand.length).trim():(c.model||''));
 const hasDmg=I=>!!I&&((I.pins||[]).length+(I.strokes||[]).filter(x=>x.length>1).length>0);
 const baseSheet=()=>CARSHAPES.shapes.map(sh=>`<path d="${sh.d}" transform="matrix(${sh.m.join(' ')})" fill="${sh.f||'none'}" stroke="#3a3a38" stroke-width="${sh.w||1.4}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')+CARSHAPES.labels.map(l=>`<text x="${l.x}" y="${l.y}" font-size="11" font-weight="600" letter-spacing="1.5" fill="#8a8a84" text-anchor="${l.a==='m'?'middle':'start'}">${l.t}</text>`).join('');
@@ -572,12 +607,12 @@ function clientDetail(name){const rs=S.rents.filter(r=>r.client===name).sort((a,
  ${E_&&nMarks(E_)?`<ul class="dl">${(E_.pins||[]).map((q,i)=>`<li>E${i+1} ${esc(q.n||'(sem nota)')}</li>`).join('')}</ul>`:''}<button class="b sm sec" data-a="detail" data-id="${r.id}">Abrir aluguer</button></div>`}).join('')}`)}
 
 /* ---------- vistas ---------- */
-let view='painel',rf='ativos',q='',fb='',cfq='';
+let view='painel',rf='ativos',q='',fb='',cfq='',rb='',rcar='';
 const TITLES={painel:'Painel',calendario:'Calendário',alugueres:'Alugueres',frota:'Frota',clientes:'Clientes',multas:'Multas',despesas:'Despesas',relatorio:'Relatórios',definicoes:'Definições'};
 function rentRows(list){
  if(!list.length)return'<div class="empty">Sem alugueres.</div>';
  return`<div class="scroll"><table><tr><th>Carro</th><th>Cliente</th><th>Período</th><th>Estado</th><th class="n">Total</th><th class="n">Em falta</th></tr>`+
- list.map(r=>{const [s,c]=statusOf(r),f=owed(r);return`<tr class="click" data-a="detail" data-id="${r.id}"><td><b>${esc(car(r.car)?.plate)}</b><br><small>${esc(car(r.car)?.model)}</small></td>
+ list.map(r=>{const [s,c]=statusOf(r),f=owed(r);return`<tr class="click" data-a="detail" data-id="${r.id}"><td><div class="rcell">${car(r.car)?carThumb(car(r.car),'sm'):''}<div><b>${esc(car(r.car)?.plate)}</b><br><small>${esc(car(r.car)?.model)}</small></div></div></td>
  <td>${esc(r.client)}${r.phone?`<br><small>${esc(r.phone)}</small>`:''}</td><td>${fd(r.start)} → ${fd(r.end)}<br><small>${days(r)} dias${(r.ext||[]).length?` · ${r.ext.length} prolong.`:''}</small></td>
  <td><span class="pill ${c}">${s}</span></td><td class="n">${eur(total(r))}</td><td class="n" style="${f>0.005?'color:var(--crit);font-weight:800':''}">${f>0.005?eur(f):'Pago'}</td></tr>`}).join('')+'</table></div>'}
 
@@ -660,13 +695,20 @@ function calendario(){
  <div class="leg"><span><b style="background:var(--sig);color:#000;padding:2px 8px;border-radius:9px">↑ 2</b> = 2 carros saem nesse dia &nbsp;·&nbsp; <b style="background:#111;color:#fff;padding:2px 8px;border-radius:9px">↓ 1</b> = 1 carro é entregue nesse dia. Toque num dia para ver os detalhes.</span></div></div>
  <div class="card"><h2>${DIAS[(dt.getDay()+6)%7]}, ${fd(calD)}${calD===t?' · hoje':''}</h2>${ag}${free.length?`<h3>Carros livres <em>${free.length}</em></h3><p class="mut" style="margin:0">${free.map(c=>esc(c.plate+' '+c.model)).join(' · ')}</p>`:''}${S.cars.length?`<div style="margin-top:14px"><button class="b sig sm" data-a="newrentday" data-id="${calD}">+ Novo aluguer a partir deste dia</button></div>`:''}</div>`}
 
-function alugueres(){const t=q.toLowerCase();
- const list=S.rents.filter(r=>(rf==='ativos'?activeR(r):rf==='terminados'?r.closed:true)&&(!t||(r.client+' '+(car(r.car)?.plate||'')+' '+(car(r.car)?.model||'')+' '+(r.phone||'')).toLowerCase().includes(t))).sort((a,b)=>b.start.localeCompare(a.start));
- return`<div class="tabs">${['ativos','terminados','todos'].map(x=>`<button data-rf="${x}" class="${rf===x?'on':''}">${x}</button>`).join('')}<input id="q" type="search" placeholder="Pesquisar cliente, matrícula…" value="${esc(q)}" aria-label="Pesquisar"></div><div class="card" id="rl">${rentRows(list)}</div>`}
+function rentFilter(){const t=q.toLowerCase();
+ return S.rents.filter(r=>{const c=car(r.car)||{};return(rf==='ativos'?activeR(r):rf==='terminados'?r.closed:true)&&(!rb||(rb==='__'?!c.brand:c.brand===rb))&&(!rcar||r.car===rcar)&&(!t||(r.client+' '+(c.plate||'')+' '+(c.model||'')+' '+(c.brand||'')+' '+(r.phone||'')).toLowerCase().includes(t))}).sort((a,b)=>b.start.localeCompare(a.start))}
+function rentBar(){
+ const ids=[...new Set(S.rents.map(r=>r.car))].map(car).filter(Boolean);if(ids.length<2)return'';
+ const m={};ids.forEach(c=>{const k=c.brand||'__';m[k]=(m[k]||0)+1});const ks=Object.keys(m).filter(k=>k!=='__').sort((a,b)=>a.localeCompare(b));
+ const cs=rb?ids.filter(c=>rb==='__'?!c.brand:c.brand===rb).sort((a,b)=>a.plate.localeCompare(b.plate)):[];
+ return`<div class="bchips"><button class="bchip${!rb?' on':''}" data-a="rbrand" data-id="">Todas as marcas</button>${ks.map(k=>`<button class="bchip${rb===k?' on':''}" data-a="rbrand" data-id="${esc(k)}">${blogo(k,1)}${esc(k)} <em>${m[k]}</em></button>`).join('')}${m.__?`<button class="bchip${rb==='__'?' on':''}" data-a="rbrand" data-id="__">Sem marca <em>${m.__}</em></button>`:''}</div>`+
+ (cs.length?`<div class="pchips"><button class="pchip${!rcar?' on':''}" data-a="rcarf" data-id="">Todos os ${rb==='__'?'carros':esc(rb)}</button>${cs.map(c=>`<button class="pchip${rcar===c.id?' on':''}" data-a="rcarf" data-id="${c.id}">${esc(c.plate)}<small>${esc(mdlOf(c)||c.model||'')}</small></button>`).join('')}</div>`:'')}
+function alugueres(){
+ return`<div class="tabs">${['ativos','terminados','todos'].map(x=>`<button data-rf="${x}" class="${rf===x?'on':''}">${x}</button>`).join('')}<input id="q" type="search" placeholder="Pesquisar cliente, marca, matrícula…" value="${esc(q)}" aria-label="Pesquisar"></div><div id="rbar">${rentBar()}</div><div class="card" id="rl">${rentRows(rentFilter())}</div>`}
 
 function frotaCards(){
  const t=cfq.trim().toLowerCase(),L=S.cars.filter(c=>(!fb||(fb==='__'?!c.brand:c.brand===fb))&&(!t||(c.plate+' '+c.model+' '+(c.brand||'')+' '+(c.category||'')).toLowerCase().includes(t)));
- return L.length?`<div class="cgrid">${L.map(c=>{const b=busy(c.id),al=alerts().filter(a=>a.car===c.id);return`<div class="cc"><div class="ph" data-a="cardetail" data-id="${c.id}" style="cursor:pointer">${c.photos?.[0]?`<img src="/photo/${c.photos[0]}" alt="">`:'Sem fotografia'}<span class="pill ${b?'w':'ok'}">${b?'Alugado':'Parado'}</span></div>
+ return L.length?`<div class="cgrid">${L.map(c=>{const b=busy(c.id),al=alerts().filter(a=>a.car===c.id);return`<div class="cc"><div class="ph" data-a="cardetail" data-id="${c.id}" style="cursor:pointer">${c.photos?.[0]?`<img src="/photo/${c.photos[0]}" alt="">`:`<span class="gph" data-gk="${esc(gpKey(c))}">${carImg(c)?`<img src="${carImg(c)}" alt="" onerror="this.remove()"><i>Foto ilustrativa</i>`:'Sem fotografia'}</span>`}<span class="pill ${b?'w':'ok'}">${b?'Alugado':'Parado'}</span></div>
  <div class="cb"><h3 data-a="cardetail" data-id="${c.id}" style="cursor:pointer">${blogo(c.brand)}<span>${esc(c.model)||'Sem modelo'}</span></h3><span>${esc(c.plate)}${c.category?' · '+esc(c.category):''}</span>
  <small>${[c.year,c.seats&&c.seats+' lug.',c.trans,c.fuel,c.km&&c.km.toLocaleString('pt-PT')+' km'].filter(Boolean).join(' · ')}</small>
  ${al.map(a=>`<span class="pill ${a.c}" style="align-self:flex-start;white-space:normal">${esc(a.t.replace(c.plate+': ',''))}</span>`).join('')}${c.note?`<small>📝 ${esc(c.note)}</small>`:''}
@@ -794,9 +836,9 @@ const VIEWS={painel,calendario,alugueres,frota,clientes,multas,despesas,relatori
 function render(){$('#title').textContent=TITLES[view];$$('aside .nav[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));$('#moreb').classList.toggle('on',['clientes','multas','despesas','relatorio','definicoes'].includes(view));
  $('#newrent').hidden=!['painel','alugueres','calendario'].includes(view);
  if(SET().name)$('#abrand').innerHTML=esc(SET().name)+'<i></i>';
- $('#view').innerHTML=VIEWS[view]();rtables();
+ $('#view').innerHTML=VIEWS[view]();rtables();fillGP();
  if(view==='relatorio'){['rc','rf','rt'].forEach(i=>$('#'+i).onchange=mkRel);mkRel()}
- if(view==='alugueres')$('#q').oninput=e=>{q=e.target.value;const p=e.target.selectionStart;const h=VIEWS.alugueres();const d=document.createElement('div');d.innerHTML=h;$('#rl').innerHTML=d.querySelector('#rl').innerHTML}
+ if(view==='alugueres')$('#q').oninput=e=>{q=e.target.value;$('#rl').innerHTML=rentRows(rentFilter());rtables();fillGP()};
  if(view==='calendario'&&$('#tlq'))$('#tlq').oninput=e=>{tlQ=e.target.value;const d=document.createElement('div');d.innerHTML=timeline();$('#tlbody').innerHTML=d.querySelector('#tlbody').innerHTML};
  if(view==='calendario'&&$('#nq'))$('#nq').oninput=e=>{nowQ=e.target.value;const d=document.createElement('div');d.innerHTML=fleetNow();$('#nbody').innerHTML=d.querySelector('#nbody').innerHTML};
  if(view==='frota'&&$('#cfq'))$('#cfq').oninput=e=>{cfq=e.target.value;$('#fgrid').innerHTML=frotaCards()};
@@ -831,7 +873,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-r
  const id=t.dataset.id,a=t.dataset.a,inD2=!!t.closest('#dlg2');
  if(inD2&&!['detail','pdf','cardetail','inspect','clientdet','finepdf'].includes(a))$('#dlg2').close();
  ({newfine:()=>fineForm({car:t.dataset.car||undefined,date:t.dataset.date||undefined,time:t.dataset.time||undefined,rentId:t.dataset.rent||undefined}),finedet:()=>fineDetail(id),finedit:()=>fineForm({},id),finef:()=>{ff=id;render()},finestat:()=>{const f=S.fines.find(x=>x.id===id);f.status=$('#fs_st').value;save();render();fineDetail(id)},findel:()=>{if(confirm('Apagar esta multa?')){S.fines=S.fines.filter(x=>x.id!==id);save();render()}},finepdf:()=>{const f=S.fines.find(x=>x.id===id);pdf('condutor',f.rentId,t,id)},nowf:()=>{nowF=id;render()},tlprev:()=>{tlS=add(tlS,-7);render()},tlnext:()=>{tlS=add(tlS,7);render()},tltoday:()=>{tlS=add(today(),-1);render()},calday:()=>{calD=id;render()},calprev:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7)-2,1);calM=ymd(d);render()},calnext:()=>{const d=new Date(+calM.slice(0,4),+calM.slice(5,7),1);calM=ymd(d);render()},caltoday:()=>{calM=today().slice(0,7)+'-01';calD=today();render()},calmode:()=>{calMode=id;render()},newrentday:()=>rentForm({start:id,end:add(id,1)}),detail:()=>detail(id),close2:()=>{},ext:()=>extend(id),pay:()=>payForm(id),fin:()=>{if(!rent(id).insp?.in&&confirm('Ainda não há vistoria de entrada. Quer fazê-la agora?'))return inspect(id,'in');finForm(id)},inspect:()=>inspect(id,t.dataset.p),cardetail:()=>carDetail(id),clientdet:()=>clientDetail(id),newrentcar:()=>rentForm({car:id}),pdf:()=>pdf(t.dataset.k,id,t),editrent:()=>rentForm({},id),delrent:()=>delRent(id),
-  ics:()=>ics(rent(id)),newcar:()=>carForm(),editcar:()=>carForm(id),cardmg:()=>carDamage(id),fbrand:()=>{fb=fb===id?'':id;render()},delcar:()=>delCar(id),newexp:()=>expForm(id),delexp:()=>{if(confirm('Apagar despesa?')){S.expenses=S.expenses.filter(x=>x.id!==id);save();render()}},
+  ics:()=>ics(rent(id)),newcar:()=>carForm(),editcar:()=>carForm(id),cardmg:()=>carDamage(id),rbrand:()=>{rb=id;rcar='';render()},rcarf:()=>{rcar=id;render()},fbrand:()=>{fb=fb===id?'':id;render()},delcar:()=>delCar(id),newexp:()=>expForm(id),delexp:()=>{if(confirm('Apagar despesa?')){S.expenses=S.expenses.filter(x=>x.id!==id);save();render()}},
   newfor:()=>{const p=[...S.rents].reverse().find(r=>r.client===id);rentForm({client:id,phone:p?.phone,email:p?.email})},
   export:()=>dl('alugueres-backup.json',JSON.stringify(S),'application/json'),csv,testnotify:testNotify,
   _:()=>{}})[a]?.()});
