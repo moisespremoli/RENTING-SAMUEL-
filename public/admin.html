@@ -425,7 +425,7 @@ function expForm(carId){if(!S.cars.length)return alert('Adicione primeiro um car
 /* ---------- vistoria: desenho do carro, avaliador, fotos ---------- */
 const COL={S:'#222222',E:'#b3261e',P:'#9a9a94',R:'#6b7b8c'};
 const brandOf=n=>BRANDS.find(b=>b.n.toLowerCase()===String(n||'').toLowerCase());
-const blogo=(n,sm)=>{const b=brandOf(n);if(!n)return'';return b?`<img class="bl${sm?' s':''}" src="/logos/${b.f}" alt="${esc(n)}" title="${esc(n)}" loading="lazy">`:`<span class="bmono${sm?' s':''}" title="${esc(n)}">${esc(String(n).trim().charAt(0).toUpperCase())}</span>`};
+const blogo=(n,sm)=>{const b=brandOf(n);if(!n)return'';return b&&b.f?`<img class="bl${sm?' s':''}" src="/logos/${b.f}" alt="${esc(n)}" title="${esc(n)}" loading="lazy">`:`<span class="bmono${sm?' s':''}" title="${esc(n)}">${esc(String(n).trim().charAt(0).toUpperCase())}</span>`};
 const clone=o=>JSON.parse(JSON.stringify(o||null));
 const mdlOf=c=>c.mdl!=null?c.mdl:(c.brand&&c.model&&String(c.model).toLowerCase().startsWith(c.brand.toLowerCase())?String(c.model).slice(c.brand.length).trim():(c.model||''));
 const hasDmg=I=>!!I&&((I.pins||[]).length+(I.strokes||[]).filter(x=>x.length>1).length>0);
