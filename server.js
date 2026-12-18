@@ -3,7 +3,7 @@ const {Pool}=require('pg');
 const PASS=process.env.APP_PASSWORD||'';
 const pool=new Pool({connectionString:process.env.DATABASE_URL});
 const KINDS=['cars','rents','expenses','fines','settings'];
-const MIME={'.html':'text/html; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.js':'text/javascript'};
+const MIME={'.html':'text/html; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.js':'text/javascript'};
 const TZ='Europe/Lisbon';
 const clip=(v,n)=>String(v==null?'':v).slice(0,n);
 const lisbon=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,hour:+p.hour}};
@@ -89,7 +89,7 @@ function drawFuel(d,x,y,w,val){const i=CS.fuelIdx?CS.fuelIdx(val):-1;if(i<0)retu
   for(let n=0;n<=8;n++){const a=P(n,r-12*k),b=P(n,r+(n%2?4:9)*k);d.save().lineWidth(n%2?.8:1.6).strokeColor('#111').moveTo(a[0],a[1]).lineTo(b[0],b[1]).stroke().restore()}
   d.font('Helvetica-Bold').fontSize(8).fillColor('#111');[[0,'E'],[4,'1/2'],[8,'F']].forEach(q=>{const t=P(q[0],r-26*k);d.text(q[1],t[0]-10,t[1]-4,{width:20,align:'center',lineBreak:false})});
   const nd=P(i,r-6*k);d.save().lineWidth(2.4).strokeColor('#111').moveTo(cx,cy).lineTo(nd[0],nd[1]).stroke().restore();d.circle(cx,cy,4*k+1).fill('#111');return 122*k+6}
-function drawSheet(d,x,y,w,S,E){
+function drawSheet(d,x,y,w,S,E,B){
   const k=w/CS.W;
   CS.shapes.forEach(sh=>{d.save();d.transform(k*sh.m[0],0,0,k*sh.m[3],x+k*sh.m[4],y+k*sh.m[5]);d.path(sh.d).lineWidth((sh.w||1.4)*.75/k).strokeColor('#3a3a38');if(sh.f)d.fillColor(sh.f).fillAndStroke();else d.stroke();d.restore()});
   d.font('Helvetica').fontSize(5.5).fillColor('#777777');
@@ -97,7 +97,7 @@ function drawSheet(d,x,y,w,S,E){
   const marks=(I,tag,col)=>{if(!I)return;
     (I.strokes||[]).forEach(st=>{if(st.length<2)return;d.lineWidth(1.6).strokeColor(col).lineCap('round').lineJoin('round').moveTo(x+k*st[0][0],y+k*st[0][1]);st.slice(1).forEach(p=>d.lineTo(x+k*p[0],y+k*p[1]));d.stroke()});
     (I.pins||[]).forEach((p,i)=>{const cx=x+k*p.x,cy=y+k*p.y;d.circle(cx,cy,5.6).fillColor(col).fill();d.font('Helvetica-Bold').fontSize(5.6).fillColor('#ffffff').text(tag+(i+1),cx-8,cy-2.6,{width:16,align:'center',lineBreak:false})})};
-  marks(S,'S','#222222');marks(E,'E','#b3261e');
+  marks(B,'R','#6b7b8c');marks(S,'S','#222222');marks(E,'E','#b3261e');
   return CS.H*k;
 }
 const insTxt=(I,tag)=>((I&&I.pins)||[]).map((p,i)=>`${tag}${i+1}  ${p.n||'(sem nota)'}`);
@@ -128,8 +128,8 @@ function makePdf(kind,r,c,s,ph,fine){ph=ph||{S:[],E:[]};
         {const gy=d.y+2,gh=drawFuel(d,L,gy,100,I.fuel);if(gh){d.font('Helvetica').fontSize(8.5).fillColor(mute).text('Combustível: '+I.fuel,L+112,gy+22,{lineBreak:false});d.y=gy+gh}}
         const have=CS.items.filter(x=>I.items&&I.items[x[0]]).map(x=>x[1]);row('Itens presentes',have.length?have.join(', '):'—')}
       else row('Estado','Vistoria não registada');
-      const y0=d.y+4,hh=drawSheet(d,L,y0,190,prior,I);
-      const list=[...(prior?insTxt(prior,'S'):[]),...insTxt(I,tag)];
+      const base=(I&&I.base)||(prior&&prior.base)||null,y0=d.y+4,hh=drawSheet(d,L,y0,190,prior,I,base);
+      const list=[...insTxt(base,'R').map(t=>t+'  (já existia)'),...(prior?insTxt(prior,'S'):[]),...insTxt(I,tag)];
       d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text('DANOS E NOTAS',L+215,y0);let yy=y0+14;
       d.font('Helvetica').fontSize(9).fillColor(ink);
       (list.length?list:['Sem danos assinalados.']).forEach(t=>{d.text(t,L+215,yy,{width:W-215});yy=d.y+3});
