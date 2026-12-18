@@ -86,7 +86,7 @@ dialog.wide{width:min(1080px,96vw)}
 .bchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.bchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;padding:6px 12px 6px 8px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--text)}.bchip:hover{background:#fff8d6}.bchip.on{background:#111;color:#fff;border-color:#111}.bchip.on .bl{filter:invert(1)}.bchip em{font-style:normal;opacity:.6;font-weight:600}
 .cc .cb h3{display:flex;align-items:center;gap:8px}.cc .cb h3 .bl{flex:none}
 .cdmg{display:grid;grid-template-columns:minmax(0,230px) 1fr;gap:16px;align-items:start;margin:6px 0 14px}@media(max-width:700px){.cdmg{grid-template-columns:1fr}}
-.cth{width:64px;height:46px;flex:none;background:#e6e6e1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.cth img{width:100%;height:100%;object-fit:cover;display:block}.cth .cph{opacity:.85}.cth.sm{width:52px;height:38px}.cth.lg{width:96px;height:68px}
+.cdot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #888;vertical-align:-1px;margin-right:5px}.cth{width:64px;height:46px;flex:none;background:#e6e6e1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.cth img{width:100%;height:100%;object-fit:cover;display:block}.cth .cph{opacity:.85}.cth.sm{width:52px;height:38px}.cth.lg{width:96px;height:68px}
 .cpk{border:1px solid var(--line);background:#fff;padding:8px;margin-bottom:12px}.cpk input{margin:0 0 8px}.cpk .bchips{margin:0 0 8px}
 .cpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;max-height:250px;overflow:auto}
 .cpi{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;padding:6px;cursor:pointer;font:inherit;color:var(--text);min-width:0}.cpi:hover{background:#fff8d6}.cpi.on{outline:2px solid #000;background:#fff8d6}
@@ -335,10 +335,10 @@ function rentForm(pre={},editId){
   let pb='',pq='';
   const cpk=()=>{const cur=$('#f_car').value,t=pq.trim().toLowerCase(),m={};S.cars.forEach(c=>{const k=c.brand||'__';m[k]=(m[k]||0)+1});
    const ks=Object.keys(m).filter(k=>k!=='__').sort((a,b)=>a.localeCompare(b));
-   const L=S.cars.filter(c=>(!pb||(pb==='__'?!c.brand:c.brand===pb))&&(!t||(c.plate+' '+c.model+' '+(c.brand||'')).toLowerCase().includes(t)));
+   const L=S.cars.filter(c=>(!pb||(pb==='__'?!c.brand:c.brand===pb))&&(!t||(c.plate+' '+c.model+' '+(c.brand||'')+' '+(c.color||'')).toLowerCase().includes(t)));
    $('#cpk').innerHTML=(S.cars.length>5?`<input id="cpq" type="search" placeholder="Procurar marca, matrícula ou modelo…" value="${esc(pq)}" autocomplete="off">`:'')+
     (ks.length>1?`<div class="bchips"><button type="button" class="bchip${!pb?' on':''}" data-pb="">Todas <em>${S.cars.length}</em></button>${ks.map(k=>`<button type="button" class="bchip${pb===k?' on':''}" data-pb="${esc(k)}">${blogo(k,1)}${esc(k)} <em>${m[k]}</em></button>`).join('')}${m.__?`<button type="button" class="bchip${pb==='__'?' on':''}" data-pb="__">Sem marca <em>${m.__}</em></button>`:''}</div>`:'')+
-    `<div class="cpl">${L.length?L.map(c=>`<button type="button" class="cpi${c.id===cur?' on':''}" data-pc="${c.id}">${carThumb(c,'sm')}<span class="tx"><b>${esc(c.plate)}</b><span>${esc(c.model)||'Sem modelo'}</span><em class="${busy(c.id)?'o':'f'}">${busy(c.id)?'Alugado agora':'Livre'}</em></span></button>`).join(''):'<p class="mut" style="margin:6px">Nenhum carro corresponde.</p>'}</div>`;
+    `<div class="cpl">${L.length?L.map(c=>`<button type="button" class="cpi${c.id===cur?' on':''}" data-pc="${c.id}">${carThumb(c,'sm')}<span class="tx"><b>${esc(c.plate)}</b><span>${cdot(c.color)}${esc(c.model)||'Sem modelo'}${c.color?' · '+esc(c.color):''}</span><em class="${busy(c.id)?'o':'f'}">${busy(c.id)?'Alugado agora':'Livre'}</em></span></button>`).join(''):'<p class="mut" style="margin:6px">Nenhum carro corresponde.</p>'}</div>`;
    $$('#cpk [data-pb]').forEach(el=>el.onclick=()=>{pb=el.dataset.pb;cpk()});
    $$('#cpk [data-pc]').forEach(el=>el.onclick=()=>{$('#f_car').value=el.dataset.pc;$('#f_car').dispatchEvent(new Event('change'));cpk()});
    const qi=$('#cpq');if(qi)qi.oninput=ev=>{pq=ev.target.value;const pos=ev.target.selectionStart;cpk();const n=$('#cpq');n.focus();n.setSelectionRange(pos,pos)};
@@ -412,7 +412,7 @@ function carForm(id){const c=id?car(id):{};let ph=[...(c.photos||[])];const adde
  const phHtml=()=>`<label>Fotografias (a primeira é a capa)</label><div class="phs">${ph.map((p,i)=>`<div class="t"><img src="/photo/${p}" alt=""><button type="button" data-rm="${p}" aria-label="Remover foto">✕</button>${i?`<button type="button" data-cover="${p}" style="left:2px;right:auto;width:auto;padding:0 6px;font-size:10px" title="Tornar capa">Capa</button>`:'<span class="cv">CAPA</span>'}</div>`).join('')}<label class="add"><input type="file" id="ph_in" accept="image/*" multiple>+ Adicionar<br>fotos</label></div><div id="ph_st" class="mut" style="margin-bottom:10px"></div>`;
  form(id?'Editar carro':'Novo carro',[
   {id:'brandbox',type:'html',html:`<label>Marca <small style="text-transform:none;letter-spacing:0">(escolha o logo)</small></label><input id="bq" type="search" placeholder="Procurar marca…" autocomplete="off" style="margin-bottom:6px"><div id="bpick" class="bgrid"></div><input type="hidden" id="f_brand" value="${esc(c.brand||'')}">`},
-  {id:'plate',label:'Matrícula',value:c.plate||'',h:1},{id:'mdl',label:'Modelo (ex.: Golf, Clio, Série 3)',value:mdlOf(c),h:1,list:'dl_models'},{id:'dlm',type:'html',html:'<datalist id="dl_models"></datalist>'},
+  {id:'plate',label:'Matrícula',value:c.plate||'',h:1},{id:'mdl',label:'Modelo (ex.: Golf, Clio, Série 3)',value:mdlOf(c),h:1,list:'dl_models'},{id:'dlm',type:'html',html:'<datalist id="dl_models"></datalist><datalist id="dl_colors">'+Object.keys(COLORS).map(x=>'<option value="'+x+'">').join('')+'</datalist>'},{id:'color',label:'Cor',value:c.color||'',h:1,list:'dl_colors'},
   {id:'category',label:'Categoria (ex: Citadino, SUV)',value:c.category||'',h:1},{id:'year',label:'Ano',type:'number',value:c.year||'',h:1},
   {id:'seats',label:'Lugares',type:'number',value:c.seats||5,h:1},{id:'km',label:'Quilómetros atuais',type:'number',value:c.km||'',h:1},
   {id:'trans',label:'Caixa',type:'select',value:c.trans||'Manual',options:[['Manual','Manual'],['Automática','Automática']],h:1},{id:'fuel',label:'Combustível',type:'select',value:c.fuel||'Gasóleo',options:['Gasóleo','Gasolina','Híbrido','Elétrico','GPL'].map(x=>[x,x]),h:1},
@@ -445,6 +445,8 @@ function expForm(carId){if(!S.cars.length)return alert('Adicione primeiro um car
 const COL={S:'#222222',E:'#b3261e',P:'#9a9a94',R:'#6b7b8c'};
 const brandOf=n=>BRANDS.find(b=>b.n.toLowerCase()===String(n||'').toLowerCase());
 const blogo=(n,sm)=>{const b=brandOf(n);if(!n)return'';return b&&b.f?`<img class="bl${sm?' s':''}" src="/logos/${b.f}" alt="${esc(n)}" title="${esc(n)}" loading="lazy">`:`<span class="bmono${sm?' s':''}" title="${esc(n)}">${esc(String(n).trim().charAt(0).toUpperCase())}</span>`};
+const COLORS={Branco:'#ffffff',Preto:'#111111',Cinzento:'#8d8d8d',Prateado:'#c4c7cc',Azul:'#1f4e9c','Azul escuro':'#14284b','Azul claro':'#6fb1e6',Vermelho:'#c0281c',Bordeaux:'#6e1423',Verde:'#2e7d32',Amarelo:'#f2c200',Laranja:'#e67e22',Castanho:'#6d4c41',Bege:'#d9c7a3',Dourado:'#c9a227',Roxo:'#6a3d9a',Rosa:'#e58aa8'};
+const cdot=n=>{if(!n)return'';const k=Object.keys(COLORS).find(x=>x.toLowerCase()===String(n).trim().toLowerCase());return k?`<i class="cdot" style="background:${COLORS[k]}" title="${esc(n)}"></i>`:''};
 const clone=o=>JSON.parse(JSON.stringify(o||null));
 let GP={};try{GP=JSON.parse(localStorage.getItem('gp_cache')||'{}')}catch{}
 const gpKey=c=>((c.brand||'')+' '+(c.mdl!=null?c.mdl:String(c.model||'').replace(new RegExp('^'+(c.brand||'§§'),'i'),'').trim())).trim();
@@ -476,7 +478,7 @@ function inspSummary(r){const S_=r.insp?.out,E_=r.insp?.in;
 
 const fichaHtml=(r,c)=>{const kv=(k,v)=>v?`<div><span>${k}</span><b>${esc(v)}</b></div>`:'';
  return`<div class="ficha"><div><h3>Cliente</h3>${kv('Nome',r.client)}${kv('Telemóvel',r.phone)}${kv('Email',r.email)}${kv('NIF',r.nif)}${kv('Carta de condução',r.license)}</div>
- <div><h3>Veículo</h3>${kv('Matrícula',c?.plate)}${kv('Modelo',c?.model)}${kv('Categoria',c?.category)}${kv('Ano',c?.year)}${kv('Caixa / comb.',[c?.trans,c?.fuel].filter(Boolean).join(' · '))}${kv('Km registados',c?.km)}</div>
+ <div><h3>Veículo</h3>${kv('Matrícula',c?.plate)}${kv('Modelo',c?.model)}${kv('Categoria',c?.category)}${kv('Cor',c?.color)}${kv('Ano',c?.year)}${kv('Caixa / comb.',[c?.trans,c?.fuel].filter(Boolean).join(' · '))}${kv('Km registados',c?.km)}</div>
  <div><h3>Aluguer</h3>${kv('Levantamento',fd(r.start))}${kv('Entrega prevista',fd(r.end))}${kv('Duração',days(r)+' dias')}${kv('Caução',r.deposit?eur(r.deposit):'')}${kv('Notas',r.notes)}</div></div>`};
 function inspect(rid,phase){
  const r=rent(rid),c=car(r.car);r.insp=r.insp||{};
@@ -589,7 +591,7 @@ function carDetail(id){const c=car(id),rs=S.rents.filter(r=>r.car===id).sort((a,
  const dmg=rs.filter(r=>nMarks(r.insp?.in)>0),b=busy(id);
  openD2(`<div class="top" style="margin-bottom:10px"><h2 style="margin:0;font-size:22px"><span style="display:inline-flex;align-items:center;gap:10px">${blogo(c.brand)}${esc(c.plate)} · ${esc(c.model)}</span></h2><span class="pill ${b?'w':'ok'}">${b?'Alugado':'Parado'}</span></div>
  ${(c.photos||[]).length?`<div class="phs">${c.photos.map(q=>`<a href="/photo/${q}" target="_blank"><div class="t" style="width:150px;height:110px"><img src="/photo/${q}" alt=""></div></a>`).join('')}</div>`:''}
- <p class="mut" style="margin:0 0 6px">${[c.category,c.year,c.seats&&c.seats+' lugares',c.trans,c.fuel,c.km&&c.km.toLocaleString('pt-PT')+' km'].filter(Boolean).map(esc).join(' · ')}</p>
+ <p class="mut" style="margin:0 0 6px">${c.color?cdot(c.color)+esc(c.color)+' · ':''}${[c.category,c.year,c.seats&&c.seats+' lugares',c.trans,c.fuel,c.km&&c.km.toLocaleString('pt-PT')+' km'].filter(Boolean).map(esc).join(' · ')}</p>
  <h2 style="margin-top:6px">Danos de registo do veículo</h2>${c.dmg?`<p class="mut" style="margin:0 0 6px">Registados a ${fd(c.dmg.date)}${c.dmg.by?' por '+esc(c.dmg.by):''}. São os danos que o carro já tinha antes de qualquer aluguer.</p>`:'<p class="mut" style="margin:0 0 6px">Ainda sem registo de danos. Marque os que o carro já tem, para ficarem como "já existia" em todos os alugueres.</p>'}
  <div class="cdmg"><div>${sheetSvg(null,null,c.dmg)}</div><div>${hasDmg(c.dmg)?`<ul class="dl">${(c.dmg.pins||[]).map((q,i)=>`<li><span style="color:${COL.R};font-weight:700">R${i+1}</span> ${esc(q.n||'(sem nota)')}</li>`).join('')}${(c.dmg.strokes||[]).length?`<li>${c.dmg.strokes.length} risco(s) desenhado(s)</li>`:''}</ul>`:'<p class="mut">Sem danos assinalados.</p>'}${c.dmg?.notes?`<p class="mut">${esc(c.dmg.notes)}</p>`:''}<button class="b sig" data-a="cardmg" data-id="${id}">${c.dmg?'Editar danos do veículo':'Marcar danos do veículo'}</button></div></div>
  <p class="mut" style="margin:0 0 12px">${[['Seguro',c.insuranceUntil],['Inspeção',c.inspectionUntil],['Revisão',c.serviceDate]].filter(x=>x[1]).map(x=>x[0]+' até '+fd(x[1])).join(' · ')||'Sem datas de seguro/inspeção/revisão registadas.'}${c.note?' · 📝 '+esc(c.note):''}</p>
@@ -696,7 +698,7 @@ function calendario(){
  <div class="card"><h2>${DIAS[(dt.getDay()+6)%7]}, ${fd(calD)}${calD===t?' · hoje':''}</h2>${ag}${free.length?`<h3>Carros livres <em>${free.length}</em></h3><p class="mut" style="margin:0">${free.map(c=>esc(c.plate+' '+c.model)).join(' · ')}</p>`:''}${S.cars.length?`<div style="margin-top:14px"><button class="b sig sm" data-a="newrentday" data-id="${calD}">+ Novo aluguer a partir deste dia</button></div>`:''}</div>`}
 
 function rentFilter(){const t=q.toLowerCase();
- return S.rents.filter(r=>{const c=car(r.car)||{};return(rf==='ativos'?activeR(r):rf==='terminados'?r.closed:true)&&(!rb||(rb==='__'?!c.brand:c.brand===rb))&&(!rcar||r.car===rcar)&&(!t||(r.client+' '+(c.plate||'')+' '+(c.model||'')+' '+(c.brand||'')+' '+(r.phone||'')).toLowerCase().includes(t))}).sort((a,b)=>b.start.localeCompare(a.start))}
+ return S.rents.filter(r=>{const c=car(r.car)||{};return(rf==='ativos'?activeR(r):rf==='terminados'?r.closed:true)&&(!rb||(rb==='__'?!c.brand:c.brand===rb))&&(!rcar||r.car===rcar)&&(!t||(r.client+' '+(c.plate||'')+' '+(c.model||'')+' '+(c.brand||'')+' '+(c.color||'')+' '+(r.phone||'')).toLowerCase().includes(t))}).sort((a,b)=>b.start.localeCompare(a.start))}
 function rentBar(){
  const ids=[...new Set(S.rents.map(r=>r.car))].map(car).filter(Boolean);if(ids.length<2)return'';
  const m={};ids.forEach(c=>{const k=c.brand||'__';m[k]=(m[k]||0)+1});const ks=Object.keys(m).filter(k=>k!=='__').sort((a,b)=>a.localeCompare(b));
@@ -707,10 +709,10 @@ function alugueres(){
  return`<div class="tabs">${['ativos','terminados','todos'].map(x=>`<button data-rf="${x}" class="${rf===x?'on':''}">${x}</button>`).join('')}<input id="q" type="search" placeholder="Pesquisar cliente, marca, matrícula…" value="${esc(q)}" aria-label="Pesquisar"></div><div id="rbar">${rentBar()}</div><div class="card" id="rl">${rentRows(rentFilter())}</div>`}
 
 function frotaCards(){
- const t=cfq.trim().toLowerCase(),L=S.cars.filter(c=>(!fb||(fb==='__'?!c.brand:c.brand===fb))&&(!t||(c.plate+' '+c.model+' '+(c.brand||'')+' '+(c.category||'')).toLowerCase().includes(t)));
+ const t=cfq.trim().toLowerCase(),L=S.cars.filter(c=>(!fb||(fb==='__'?!c.brand:c.brand===fb))&&(!t||(c.plate+' '+c.model+' '+(c.brand||'')+' '+(c.category||'')+' '+(c.color||'')).toLowerCase().includes(t)));
  return L.length?`<div class="cgrid">${L.map(c=>{const b=busy(c.id),al=alerts().filter(a=>a.car===c.id);return`<div class="cc"><div class="ph" data-a="cardetail" data-id="${c.id}" style="cursor:pointer">${c.photos?.[0]?`<img src="/photo/${c.photos[0]}" alt="">`:`<span class="gph" data-gk="${esc(gpKey(c))}">${carImg(c)?`<img src="${carImg(c)}" alt="" onerror="this.remove()"><i>Foto ilustrativa</i>`:'Sem fotografia'}</span>`}<span class="pill ${b?'w':'ok'}">${b?'Alugado':'Parado'}</span></div>
  <div class="cb"><h3 data-a="cardetail" data-id="${c.id}" style="cursor:pointer">${blogo(c.brand)}<span>${esc(c.model)||'Sem modelo'}</span></h3><span>${esc(c.plate)}${c.category?' · '+esc(c.category):''}</span>
- <small>${[c.year,c.seats&&c.seats+' lug.',c.trans,c.fuel,c.km&&c.km.toLocaleString('pt-PT')+' km'].filter(Boolean).join(' · ')}</small>
+ <small>${c.color?cdot(c.color)+esc(c.color)+' · ':''}${[c.year,c.seats&&c.seats+' lug.',c.trans,c.fuel,c.km&&c.km.toLocaleString('pt-PT')+' km'].filter(Boolean).join(' · ')}</small>
  ${al.map(a=>`<span class="pill ${a.c}" style="align-self:flex-start;white-space:normal">${esc(a.t.replace(c.plate+': ',''))}</span>`).join('')}${c.note?`<small>📝 ${esc(c.note)}</small>`:''}
  <div class="acts" style="justify-content:flex-start;margin-top:auto;padding-top:8px"><button class="b sm sig" data-a="cardetail" data-id="${c.id}">Abrir</button><button class="b sm sec" data-a="editcar" data-id="${c.id}">Editar</button><button class="b sm sec" data-a="newexp" data-id="${c.id}">Despesa</button><button class="b sm red" data-a="delcar" data-id="${c.id}">Apagar</button></div></div></div>`}).join('')}</div>`:'<div class="card"><div class="empty">Nenhum carro corresponde ao filtro.</div></div>'}
 function frotaBar(){

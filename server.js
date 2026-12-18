@@ -140,7 +140,7 @@ function makePdf(kind,r,c,s,ph,fine){ph=ph||{S:[],E:[]};
     const photos=(arr,label)=>{if(!arr.length)return;if(d.y>690)d.addPage();d.font('Helvetica-Bold').fontSize(8.5).fillColor(mute).text(label,L,d.y);let x=L,y=d.y+12;
       arr.slice(0,8).forEach(b=>{try{if(x+120>L+W){x=L;y+=92}if(y>740){d.addPage();y=50}d.image(b,x,y,{fit:[118,86]});x+=124}catch{}});d.y=y+92};
     h('Cliente');row('Nome',r.client,true);if(r.phone)row('Telemóvel',r.phone);if(r.email)row('Email',r.email);if(r.nif)row('NIF',r.nif);if(r.license)row('Carta de condução',r.license);
-    h('Veículo');row('Marca / modelo',c.model);row('Matrícula',c.plate,true);if(r.kmOut)row('Km à saída',r.kmOut);if(r.kmIn)row('Km à entrada',r.kmIn);
+    h('Veículo');row('Marca / modelo',c.model);row('Matrícula',c.plate,true);if(c.color)row('Cor',c.color);if(r.kmOut)row('Km à saída',r.kmOut);if(r.kmIn)row('Km à entrada',r.kmIn);
     h('Período');row('Levantamento',fd(r.start));row('Entrega',fd(r.end),true);row('Duração',`${baseDays(r)+(r.ext||[]).reduce((a,e)=>a+Math.max(1,dayDiff(e.from,e.to)),0)} dias`);
     if(kind==='vistoria'){
       insBlock('Vistoria de saída',r.insp&&r.insp.out,'S',null);photos(ph.S,'FOTOGRAFIAS À SAÍDA');
