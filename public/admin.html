@@ -433,8 +433,8 @@ function carForm(id){const c=id?car(id):{};let ph=[...(c.photos||[])];const adde
    st.textContent='A procurar…';res.innerHTML='';
    try{const L=await commonsPhotos(b,m,co,6);
     if(!L.length){st.textContent='Não encontrei fotos para este carro. Pode tirar as suas e juntá-las abaixo.';return}
-    st.textContent='Toque na foto que mais se parece com o seu carro'+(co?' (cor '+co+')':'')+'. Fica como capa.';
-    res.innerHTML=L.map((x,i)=>`<div class="t" style="cursor:pointer" data-gi="${i}" title="${esc(x.title)}"><img src="${x.t}" alt=""></div>`).join('');
+    const nc=L.filter(x=>x.cm).length;st.textContent=(co?(nc?nc+' foto(s) com a cor "'+co+'" no nome (primeiras). ':'Nenhuma foto confirma a cor "'+co+'"; confira a cor antes de escolher. '):'')+'Toque na foto que mais se parece com o seu carro. Fica como capa.';
+    res.innerHTML=L.map((x,i)=>`<div class="t" style="cursor:pointer;${x.cm?'outline:3px solid #1a7f4b;':''}" data-gi="${i}" title="${esc(x.title)}"><img src="${x.t}" alt=""></div>`).join('');
     $$('#gp_res [data-gi]').forEach(el=>el.onclick=async()=>{st.textContent='A guardar a foto…';try{const bl=await (await fetch(L[+el.dataset.gi].t)).blob(),id=await upPhoto(await sh(bl));ph.unshift(id);added.push(id);redraw();res.innerHTML='';st.textContent='Foto guardada como capa.'}catch{st.textContent='Não consegui guardar essa foto. Tente outra ou carregue a sua.'}})
    }catch{st.textContent='Não consegui procurar agora (sem ligação à Wikimedia). Pode carregar as suas fotos abaixo.'}};
   const redraw=()=>{$('#phw').innerHTML=phHtml();wire()};
@@ -457,30 +457,31 @@ const blogo=(n,sm)=>{const b=brandOf(n);if(!n)return'';return b&&b.f?`<img class
 const COLORS={Branco:'#ffffff',Preto:'#111111',Cinzento:'#8d8d8d',Prateado:'#c4c7cc',Azul:'#1f4e9c','Azul escuro':'#14284b','Azul claro':'#6fb1e6',Vermelho:'#c0281c',Bordeaux:'#6e1423',Verde:'#2e7d32',Amarelo:'#f2c200',Laranja:'#e67e22',Castanho:'#6d4c41',Bege:'#d9c7a3',Dourado:'#c9a227',Roxo:'#6a3d9a',Rosa:'#e58aa8'};
 const cdot=n=>{if(!n)return'';const k=Object.keys(COLORS).find(x=>x.toLowerCase()===String(n).trim().toLowerCase());return k?`<i class="cdot" style="background:${COLORS[k]}" title="${esc(n)}"></i>`:''};
 const clone=o=>JSON.parse(JSON.stringify(o||null));
-let GP={};try{GP=JSON.parse(localStorage.getItem('gp_cache')||'{}')}catch{}
+let GP={};try{GP=JSON.parse(localStorage.getItem('gp_cache2')||'{}')}catch{}
 const gpKey=c=>{const m=(c.brand||'')+' '+(c.mdl!=null?c.mdl:String(c.model||'').replace(new RegExp('^'+(c.brand||'§§'),'i'),'').trim());return m.trim()+(c.color?'|'+c.color:'')};
 const COLEN={Branco:'white',Preto:'black',Cinzento:'grey',Prateado:'silver',Azul:'blue','Azul escuro':'dark blue','Azul claro':'light blue',Vermelho:'red',Bordeaux:'burgundy',Verde:'green',Amarelo:'yellow',Laranja:'orange',Castanho:'brown',Bege:'beige',Dourado:'gold',Roxo:'purple',Rosa:'pink'};
 const colEN=n=>{const k=Object.keys(COLEN).find(x=>x.toLowerCase()===String(n||'').trim().toLowerCase());return k?COLEN[k]:''};
 const normT=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-async function commonsPhotos(brand,mdl,color,n){const q=[brand,mdl,colEN(color)].filter(Boolean).join(' ').replace(/Classe /i,'Class ').replace(/Série /i,'Series ');
+async function commonsPhotos(brand,mdl,color,n,strict){const q=[brand,mdl,colEN(color)].filter(Boolean).join(' ').replace(/Classe /i,'Class ').replace(/Série /i,'Series ');
  const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=20&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*');if(!r.ok)throw 0;
  const d=await r.json(),w=normT(mdl||brand).split(/\s+/).slice(-1)[0];
- return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(x=>x.imageinfo&&x.imageinfo[0]&&x.imageinfo[0].mime==='image/jpeg'&&x.imageinfo[0].thumburl&&normT(x.title).includes(w)).slice(0,n||6).map(x=>({t:x.imageinfo[0].thumburl,title:x.title}))}
+ return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(x=>x.imageinfo&&x.imageinfo[0]&&x.imageinfo[0].mime==='image/jpeg'&&x.imageinfo[0].thumburl&&normT(x.title).includes(w)).map(x=>({...x,cm:!!color&&(normT(x.title).includes(normT(color))||normT(x.title).includes(colEN(color)))})).sort((a,b)=>(b.cm-a.cm)).filter(x=>!strict||x.cm).slice(0,n||6).map(x=>({t:x.imageinfo[0].thumburl,title:x.title,cm:x.cm}))}
 const carImg=c=>c.photos&&c.photos[0]?'/photo/'+c.photos[0]:(GP[gpKey(c)]||'');
 const carThumb=(c,cls)=>{const u=carImg(c);return`<div class="cth ${cls||''}" data-gk="${c.photos&&c.photos[0]?'':esc(gpKey(c))}">${u?`<img src="${u}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="cph">${c.brand?blogo(c.brand,1):'🚗'}</span>`}</div>`};
 const gpBusy=new Set();
 async function genPhoto(k){if(!k||k in GP||gpBusy.has(k)||!/\s/.test(k.split('|')[0]))return;gpBusy.add(k);
  try{const [mk,col]=k.split('|');let hit0=null;
-  if(col){try{const L=await commonsPhotos(mk.split(' ')[0],mk.split(' ').slice(1).join(' ')||mk,col,1);if(L[0])hit0=L[0].t}catch{}}
-  if(hit0){GP[k]=hit0;try{localStorage.setItem('gp_cache',JSON.stringify(GP))}catch{}
+  if(col){try{const L=await commonsPhotos(mk.split(' ')[0],mk.split(' ').slice(1).join(' ')||mk,col,1,true);if(L[0])hit0=L[0].t}catch{}}
+  if(hit0){GP[k]=hit0;try{localStorage.setItem('gp_cache2',JSON.stringify(GP))}catch{}
    document.querySelectorAll('.cth[data-gk],.gph[data-gk]').forEach(el=>{if(el.dataset.gk===k&&!el.querySelector('img'))el.innerHTML=`<img src="${hit0}" alt="" loading="lazy" onerror="this.remove()">`+(el.classList.contains('gph')?'<i>Foto ilustrativa</i>':'')});return}
+  if(col){GP[k]='';try{localStorage.setItem('gp_cache2',JSON.stringify(GP))}catch{}return}
   const sp=mk.replace(/Classe /i,'Class ').replace(/Série /i,'Series ');
   const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(sp+' car')+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*');
   if(!r.ok)throw 0;const d=await r.json(),pg=Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index);
   const w=sp.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/\s+/).slice(-1)[0];
   const hit=pg.find(x=>x.thumbnail&&x.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(w));
   GP[k]=hit?hit.thumbnail.source:'';
-  try{localStorage.setItem('gp_cache',JSON.stringify(GP))}catch{}
+  try{localStorage.setItem('gp_cache2',JSON.stringify(GP))}catch{}
   if(GP[k])document.querySelectorAll('.cth[data-gk],.gph[data-gk]').forEach(el=>{if(el.dataset.gk===k&&!el.querySelector('img')){el.innerHTML=`<img src="${GP[k]}" alt="" loading="lazy" onerror="this.remove()">`+(el.classList.contains('gph')?'<i>Foto ilustrativa</i>':'')}})
  }catch{}finally{gpBusy.delete(k)}}
 const fillGP=()=>{[...new Set([...document.querySelectorAll('.cth[data-gk],.gph[data-gk]')].map(e=>e.dataset.gk).filter(Boolean))].slice(0,12).forEach(genPhoto)};
